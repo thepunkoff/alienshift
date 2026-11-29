@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://020qm2exuxa2"]
 
 [ext_resource type="Script" uid="uid://da7rw34q7e5yn" path="res://scripts/game.gd" id="1_uwrxv"]
+[ext_resource type="Script" uid="uid://dmkrxwdx4ipbj" path="res://scripts/camera_shake.gd" id="2_7ixpq"]
 [ext_resource type="PackedScene" uid="uid://dl5tyybjh5qgk" path="res://scenes/planet.tscn" id="2_pl11u"]
 [ext_resource type="Script" uid="uid://cvk568fl7xmji" path="res://scripts/entities/core.gd" id="2_yqjtg"]
 [ext_resource type="PackedScene" uid="uid://b6yqr867tnihq" path="res://scenes/ships/ship_climate.tscn" id="3_bhx41"]
@@ -54,6 +55,7 @@
 [ext_resource type="Script" uid="uid://rxra6esreje5" path="res://scripts/ui/game_over_animation.gd" id="43_fedci"]
 [ext_resource type="Texture2D" uid="uid://03pu0253dl7r" path="res://assets/end_game/win.png" id="43_h3rex"]
 [ext_resource type="Texture2D" uid="uid://cn8b308vlop5a" path="res://assets/end_game/extra_win.png" id="44_fedci"]
+[ext_resource type="Texture2D" uid="uid://jghjkmov5sgq" path="res://assets/interface/restart.png" id="44_ms3bu"]
 [ext_resource type="Material" uid="uid://blmeo6g6gfint" path="res://materials/atmosphere.tres" id="99_atmo"]
 
 [sub_resource type="Animation" id="Animation_bhx41"]
@@ -848,6 +850,7 @@ Button/colors/font_color = Color(0.8, 0.7764706, 0.58431375, 1)
 
 [node name="Game" type="Node" unique_id=1463540394 node_paths=PackedStringArray("correct_order")]
 script = ExtResource("1_uwrxv")
+enable_debug_actions = true
 correct_order = [NodePath("CanvasLayer/HBoxContainer/Core"), NodePath("CanvasLayer/HBoxContainer/Crystal"), NodePath("CanvasLayer/HBoxContainer/Purifying"), NodePath("CanvasLayer/HBoxContainer/Relief"), NodePath("CanvasLayer/HBoxContainer/Climate"), NodePath("CanvasLayer/HBoxContainer/Pvo"), NodePath("CanvasLayer/HBoxContainer/Summon"), NodePath("CanvasLayer/HBoxContainer/Enrichment"), NodePath("CanvasLayer/HBoxContainer/Life"), NodePath("CanvasLayer/HBoxContainer/Construction")]
 
 [node name="Camera" type="Camera3D" parent="." unique_id=780614332]
@@ -855,13 +858,13 @@ transform = Transform3D(1, 0, 0, 0, 0.994151, 0.107999206, 0, -0.107999206, 0.99
 projection = 1
 current = true
 size = 9.35
+script = ExtResource("2_7ixpq")
 
 [node name="Planet" parent="." unique_id=969387141 instance=ExtResource("2_pl11u")]
 
 [node name="Climate" type="Node" parent="." unique_id=755252094 node_paths=PackedStringArray("planet") groups=["entity"]]
 script = ExtResource("7_5newe")
 planet = NodePath("../Planet")
-synergy_priority = null
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Climate" unique_id=345504924]
 libraries/ = SubResource("AnimationLibrary_qnb83")
@@ -1372,6 +1375,28 @@ theme_override_styles/grabber_area = SubResource("StyleBoxFlat_pf7vy")
 theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_o8ni1")
 value = 50.0
 ticks_position = 3
+
+[node name="RestartButton" type="Button" parent="CanvasLayer" unique_id=1146654936]
+custom_minimum_size = Vector2(50, 50)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -65.0
+offset_top = 15.0
+offset_right = -15.0
+offset_bottom = 65.0
+theme_override_colors/icon_normal_color = Color(0.63753194, 0.41496164, 0.76579285, 1)
+theme_override_colors/icon_pressed_color = Color(0.6392157, 0.41568628, 0.7647059, 1)
+theme_override_colors/icon_hover_color = Color(0.7829962, 0.51179093, 0.9360962, 1)
+theme_override_colors/icon_hover_pressed_color = Color(0.78431374, 0.5137255, 0.9372549, 1)
+theme_override_constants/icon_max_width = 32
+theme_override_styles/normal = ExtResource("41_q8j3a")
+theme_override_styles/pressed = ExtResource("41_q8j3a")
+theme_override_styles/hover = ExtResource("41_q8j3a")
+theme_override_styles/hover_pressed = ExtResource("41_q8j3a")
+icon = ExtResource("44_ms3bu")
+icon_alignment = 1
+expand_icon = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer" unique_id=1874052168]
 anchors_preset = 7

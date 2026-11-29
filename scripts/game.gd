@@ -1,6 +1,7 @@
 extends Node
 class_name Game
 
+@export var enable_debug_actions: bool = false
 @export var skip_animations: bool = false
 @export var animation_speed: float = 1
 @export var autoplay: bool = false
@@ -85,23 +86,19 @@ func _ready() -> void:
 
 	BackgroundMusic.play()
 
-	if autoplay:
-		await _autoplay()
-
 
 func _input(event: InputEvent) -> void:
-	return
-	
-	if event is InputEventKey and event.keycode == KEY_SPACE and event.pressed == true:
-		_end_game()
-	if event is InputEventKey and event.keycode == KEY_0 and event.pressed == true:
-		_end_game_test(true)
-	if event is InputEventKey and event.keycode == KEY_1 and event.pressed == true:
-		_end_game_test(false)
-	if event is InputEventKey and event.keycode == KEY_A and event.pressed == true:
-		await _autoplay()
-	if event is InputEventKey and event.keycode == KEY_S and event.pressed == true:
-		animation_speed = 1. if animation_speed == 3. else 3.
+	if enable_debug_actions:
+		if event is InputEventKey and event.keycode == KEY_SPACE and event.pressed == true:
+			_end_game()
+		if event is InputEventKey and event.keycode == KEY_0 and event.pressed == true:
+			_end_game_test(true)
+		if event is InputEventKey and event.keycode == KEY_1 and event.pressed == true:
+			_end_game_test(false)
+		if event is InputEventKey and event.keycode == KEY_A and event.pressed == true:
+			await _autoplay()
+		if event is InputEventKey and event.keycode == KEY_S and event.pressed == true:
+			animation_speed = 1. if animation_speed == 3. else 3.
 
 
 func _autoplay():
