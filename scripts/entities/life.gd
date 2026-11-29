@@ -28,6 +28,7 @@ func run_level_up(new_lvl: int, new_state: State):
 			await sow_seeds()
 			if summon.state.name == Summon.STATE_WATER_SPREAD_ACCROSS_PLANET:
 				await add_life()
+				added_water_life = true
 
 
 func run_after_evolve() -> void:
