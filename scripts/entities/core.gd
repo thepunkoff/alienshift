@@ -105,6 +105,9 @@ func take_out():
 
 	planet.entities_with_ships_near.append(self)
 
+	if not planet.has_dirt:
+		await planet.added_dirt
+
 
 func escape_monster():
 	_ship.disable_light()
@@ -167,5 +170,6 @@ func _aligned_to_planet(node: Node3D) -> Basis:
 	return Basis(q) * node.global_basis
 
 
+var always_good: bool = true
 func is_good():
 	return true

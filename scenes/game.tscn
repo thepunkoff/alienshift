@@ -89,14 +89,6 @@ point_count = 4
 
 [sub_resource type="SphereMesh" id="SphereMesh_qnb83"]
 
-[sub_resource type="Gradient" id="Gradient_0sl42"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0.012741417)
-colors = PackedColorArray(0.3120156, 0.58794326, 0.99999124, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_oaba0"]
-gradient = SubResource("Gradient_0sl42")
-
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0sl42"]
 particle_flag_align_y = true
 emission_shape = 2
@@ -106,7 +98,7 @@ radial_velocity_max = -0.39002234
 gravity = Vector3(0, 0, 0)
 scale_min = 0.19999999
 scale_max = 0.29999998
-color_initial_ramp = SubResource("GradientTexture1D_oaba0")
+color = Color(0.3137255, 0.5882353, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_05nbr"]
 shading_mode = 0
@@ -865,6 +857,7 @@ script = ExtResource("2_7ixpq")
 [node name="Climate" type="Node" parent="." unique_id=755252094 node_paths=PackedStringArray("planet") groups=["entity"]]
 script = ExtResource("7_5newe")
 planet = NodePath("../Planet")
+acid_color = Color(0.67422986, 1, 0.53901833, 1)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Climate" unique_id=345504924]
 libraries/ = SubResource("AnimationLibrary_qnb83")

@@ -69,5 +69,6 @@ func escape_monster() -> void:
 	pass
 
 
+var always_good: bool = true
 func is_good():
 	return true

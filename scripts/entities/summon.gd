@@ -37,6 +37,7 @@ func run_level_up(new_lvl: int, new_state: State):
 		STATE_MONSTER_SUMMONED:
 			await summon_monster()
 		STATE_WATER_SPREAD_ACCROSS_PLANET:
+			good_checked = true
 			await water_spread_accross_planet()
 			if climate.level == 0:
 				await water_evaporated()

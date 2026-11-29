@@ -24,7 +24,7 @@ func _ready() -> void:
 
 
 var _died_vegetation: bool = false
-var _sinked_houses: bool = false
+var _sunk_houses: bool = false
 
 func run_level_up(new_lvl: int, new_state: State):
 	if new_state == null:
@@ -35,8 +35,9 @@ func run_level_up(new_lvl: int, new_state: State):
 			var need_sink_houses = construction.level >= construction.get_level_by_name(Construction.STATE_HOUSES_LOWERED)
 			await enrich_soil(need_sink_houses)
 			if need_sink_houses:
-				_sinked_houses = true
+				_sunk_houses = true
 		STATE_VEGETATION_GROWN:
+			good_checked = true
 			await grow_vegetation()
 			if crystal.state.name != Crystal.STATE_MINERALIZATION_OCCURRED:
 				await died_vegetation()
@@ -63,16 +64,17 @@ func enrich_soil(need_sink_houses: bool) -> void:
 	SFX.play("slime_absorb")
 	_bubbles.emitting = true
 
-	get_tree().create_timer(2).timeout.connect(_bubbles.set_emitting.bind(false))
-
 	tween = create_tween()
 	tween.tween_property(_ship_path_follow, "progress_ratio", 0, Helpers.duration(2))
-	await tween.finished
+
+	await get_tree().create_timer(2).timeout
+	_bubbles.emitting = false
+	planet.grow_grass_small()
 
 
 func grow_vegetation() -> void:
 	print("Почва зеленеет, травка, цветочки")
-	await planet.grow_grass()
+	await planet.grow_grass_full()
 
 
 func died_vegetation() -> void:
@@ -85,4 +87,4 @@ func escape_monster() -> void:
 
 
 func is_good():
-	return not _vegetation_died and not _sinked_houses
+	return not _vegetation_died and not _sunk_houses

@@ -13,6 +13,8 @@ class_name Game
 @onready var _restart_button: Button = $CanvasLayer/RestartButton
 @onready var _dark: ColorRect = $CanvasLayer/ColorRect
 @onready var game_over_pictures: Control = $CanvasLayer/GameOverPictures
+@onready var _env: WorldEnvironment = $WorldEnvironment
+@onready var _planet: Planet = $Planet
 
 @onready var _entities: Array[Node] = get_tree().get_nodes_in_group("entity")
 @onready var _entities_sorted_by_synergy_priority: Array[Node] = get_tree().get_nodes_in_group("entity")
@@ -72,8 +74,14 @@ func _ready() -> void:
 	_entities_sorted_by_synergy_priority = _entities.duplicate()
 	_entities_sorted_by_synergy_priority.sort_custom(func(a: Entity, b: Entity): return a.synergy_priority > b.synergy_priority)
 
+	var i: int = 1
+	for button in correct_order:
+		button.set_meta("correct_order", i)
+		i += 1
+
 	for button in _button_entities:
 		button.pressed.connect(_activate.bind(button))
+
 	_summon.planet_eaten.connect(_end_game)
 	_game_over_label.visible_ratio = 0
 	_try_again_button.self_modulate.a = 0
@@ -130,6 +138,35 @@ func _activate(button: EntityButton) -> void:
 		for b in _button_entities:
 			b.disabled = b.get_meta("used", false)
 
+	var presses: int = _current_button_order - 1
+	if presses == 9 and _is_order_correct_so_far():
+		print("Планета становится пригодной к жизни.")
+
+		var sky_mat := _env.environment.sky.sky_material.duplicate() as ShaderMaterial
+		_env.environment.sky.sky_material = sky_mat
+		var light: Color = sky_mat.get_shader_parameter("nebula_light")
+		var mid: Color = sky_mat.get_shader_parameter("nebula_mid")
+		var dark: Color = sky_mat.get_shader_parameter("nebula_dark")
+		var star_ting_a: Color = sky_mat.get_shader_parameter("star_tint_a")
+
+		var set_hue := func(h: float) -> void:
+			var l: Color = light
+			var m: Color = mid
+			var d: Color = dark
+			var t: Color = star_ting_a
+			l.h = fposmod(h, 1.0)
+			m.h = fposmod(h, 1.0)
+			d.h = fposmod(h, 1.0)
+			t.h = fposmod(h, 1.0)
+			sky_mat.set_shader_parameter("nebula_light", l)
+			sky_mat.set_shader_parameter("nebula_mid", m)
+			sky_mat.set_shader_parameter("nebula_dark", d)
+			sky_mat.set_shader_parameter("star_tint_a", t)
+
+		var t: Tween = create_tween()
+		t.tween_method(set_hue, light.h, 220 / 360., 2)
+		await t.finished
+
 
 func _evolve(except: Entity) -> void:
 	await run_synergies()
@@ -140,6 +177,8 @@ func _evolve(except: Entity) -> void:
 			if _end_game_started:
 				return
 
+	await run_synergies()
+
 	for entity: Entity in _entities:
 		if entity.level > 0:
 			await entity.run_after_evolve()
@@ -148,9 +187,12 @@ func _evolve(except: Entity) -> void:
 
 
 func run_synergies():
-	if _pvo.pvo_installed and _life.level == 1 and not _meteorites_shot:
+	if _pvo.pvo_installed and _life.level >= 1 and not _meteorites_shot:
 		await _pvo.throw_meteor()
 		_meteorites_shot = true
+
+	if _climate.is_raining and _planet.has_dirt:
+		_climate.make_rain_acid()
 
 
 func _try_end_game():
@@ -217,6 +259,15 @@ func _end_game_test(is_win: bool):
 	await tween.finished
 
 	_end_game_started = false
+
+
+func _is_order_correct_so_far() -> bool:
+	var presses_made: int = _current_button_order - 1
+	for press in mini(presses_made, correct_order.size()):
+		if correct_order[press].get_meta("order", -1) != press + 1:
+			return false
+	return true
+
 
 func _is_order_correct() -> bool:
 	for press in correct_order.size():

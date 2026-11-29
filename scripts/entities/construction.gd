@@ -21,6 +21,7 @@ const STATE_HOUSES_LOWERED := "houses_lowered"
 @onready var _initial_camera_position: Marker3D = $InitialCameraPosition
 
 var _added_people: bool = false
+var _success: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func run_level_up(new_lvl: int, new_state: State):
 func run_after_evolve() -> void:
 	if _added_people:
 		return
+	good_checked = true
 
 	print("core: %s" % [core.state.name == Core.STATE_PUT_INSIDE])
 	print("crystal: %s" % [crystal.state.name == Crystal.STATE_MINERALIZATION_OCCURRED])
@@ -65,6 +67,7 @@ func run_after_evolve() -> void:
 			and life.added_water_life
 	):
 		await added_people()
+		_success = true
 
 	_added_people = true
 
@@ -116,4 +119,4 @@ func escape_monster() -> void:
 
 
 func is_good():
-	return true
+	return _success

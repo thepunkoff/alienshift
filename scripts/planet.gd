@@ -3,6 +3,7 @@ extends Node3D
 class_name Planet
 
 signal landscape_changed
+signal added_dirt
 
 @export var _planet_radius: float = 2.
 
@@ -43,8 +44,9 @@ var chel_house: House:
 		var chel_house_idx := houses.find_custom(func(x: Node): return x.has_meta("chel_house"))
 		return houses[chel_house_idx] if chel_house_idx != -1 else null
 
-var _has_soil: bool
+var has_dirt: bool
 
+var _has_soil: bool
 var _rest_basis: Basis = Basis.IDENTITY
 
 
@@ -97,7 +99,7 @@ func _ready() -> void:
 
 func add_all():
 	change_landscape()
-	grow_grass()
+	grow_grass_full()
 	add_full_water()
 	grow_trees()
 	add_fish()
@@ -112,7 +114,16 @@ func change_landscape():
 	landscape_changed.emit()
 
 
-func grow_grass():
+func grow_grass_small():
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(_grass, "blend_shapes/growing", 0.3, Helpers.duration(1.5))
+	tween.tween_property(_grass, "scale", Vector3.ONE, Helpers.duration(1.5))
+	tween.tween_property(_house_parent, "scale", _house_parent.scale + Vector3.ONE * 0.030, Helpers.duration(1.5))
+	tween.tween_property(_tree_parent, "scale", _tree_parent.scale + Vector3.ONE * 0.030, Helpers.duration(1.5))
+	await tween.finished
+
+
+func grow_grass_full():
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(_grass, "blend_shapes/growing", 0, Helpers.duration(1.5))
 	tween.tween_property(_grass, "scale", Vector3.ONE, Helpers.duration(1.5))
@@ -224,6 +235,8 @@ func add_dirt():
 	_dirt_animation_player.play("dirt_wobble")
 	tween.tween_property(_dirt_sub, "blend_shapes/wobble_big", 0, Helpers.duration(2))
 	await tween.finished
+	has_dirt = true
+	added_dirt.emit()
 
 
 func remove_dirt():
@@ -231,6 +244,7 @@ func remove_dirt():
 	tween.set_trans(Tween.TRANS_CIRC)
 	tween.tween_property(_dirt_base, "scale", Vector3.ONE * 0.8, Helpers.duration(2))
 	await tween.finished
+	has_dirt = false
 
 
 func add_sludge(need_sink_houses: bool):

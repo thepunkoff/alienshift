@@ -26,6 +26,7 @@ func run_level_up(new_lvl: int, new_state: State):
 
 	match new_state.name:
 		STATE_RADIATION_CLEANSING:
+			good_checked = true
 			await cleanse_with_radiation()
 
 			if core.state.name == Core.STATE_CRACKED or core.state.name == Core.STATE_TAKEN_OUT:

@@ -44,23 +44,28 @@ func enable_score(delay: float, show_progress_bars: bool):
 
 	var tween: Tween = create_tween()
 
+	var order = get_meta("order", 0)
 	if show_progress_bars:
 		# score_label.text = "LVL %d" % [entity.level]
 		var dup: StyleBoxFlat = progress_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
-		dup.bg_color = bad_progress_bar_color if not entity.is_good() else good_progress_bar_color
+		# dup.bg_color = bad_progress_bar_color if not entity.is_good() else good_progress_bar_color
 		dup.border_color = Color.from_hsv(dup.bg_color.h, dup.bg_color.s, dup.bg_color.v + 0.2, dup.bg_color.a)
 		progress_bar.add_theme_stylebox_override("fill", dup)
-		var cur_states = entity._states.values().find(entity.state)
-		var max_states = entity._states.size() - 1
+		var correct_order = get_meta("correct_order", 0)
+		var has_good_point: bool = not "always_good" in entity
+		var earned_good_point: bool = has_good_point and entity.good_checked and entity.is_good()
+		var cur_states = entity._states.values().find(entity.state) + (1 if order == correct_order else 0) + (1 if earned_good_point else 0)
+		var max_states = entity._states.size() - 1 + 1 + (1 if has_good_point else 0)
 		progress_bar.value = 100. * cur_states / max_states
 		progress_bar_label.text = "%d/%d" % [cur_states, max_states]
+		print("[%s] o: %s, co: %s, %d/%d" % [entity.name, order, correct_order, cur_states, max_states])
 		tween.tween_property(panel_outer, "size:y", 115, 0.2)
 		tween.parallel()
 		tween.tween_property(panel_outer, "position:y", -35, 0.2)
 		tween.parallel()
 		tween.tween_property(progress_bar, "modulate:a", 1, 0.2)
 
-	order_label.text = str(get_meta("order", ""))
+	order_label.text = "" if order == 0 else str(order)
 	tween.parallel()
 	tween.tween_property(order_label, "self_modulate:a", 1, 0.2)
 

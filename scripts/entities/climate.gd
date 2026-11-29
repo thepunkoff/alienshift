@@ -6,6 +6,7 @@ const STATE_ATMOSPHERE_FORMED := "atmosphere_formed"
 const STATE_CLIMATE_STABILIZED := "climate_stabilized"
 
 @export var planet: Planet
+@export var acid_color: Color = Color.WHITE
 
 @onready var _ship_1_path_follow: PathFollow3D = $Path3D/PathFollow3D
 @onready var _ship_1: ShipClimate = $Path3D/PathFollow3D/ShipClimate
@@ -28,6 +29,10 @@ func _ready() -> void:
 	_ship_2_path_follow.progress_ratio = 0
 
 	_atmosphere.scale = Vector3.ONE
+
+
+var is_raining: bool:
+	get: return _rain.emitting
 
 
 func run_level_up(new_lvl: int, new_state: State):
@@ -56,6 +61,8 @@ func escape_monster() -> void:
 	tween.parallel()
 	tween.tween_property(mat, "shader_parameter/fade", 0, Helpers.duration(1))
 	await tween.finished
+
+	_rain.emitting = false
 
 
 func install_domes() -> void:
@@ -129,5 +136,12 @@ func remove_domes() -> void:
 	_rain.emitting = false
 
 
+func make_rain_acid() -> void:
+	var mat := _rain.process_material.duplicate() as ParticleProcessMaterial
+	mat.color = acid_color
+	_rain.process_material = mat
+
+
+var always_good: bool = true
 func is_good():
 	return true

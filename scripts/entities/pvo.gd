@@ -27,7 +27,6 @@ const STATE_SHIPS_APPROACHING := "ships_approaching"
 var pvo_installed := false
 var _exploded := false
 
-
 func _ready() -> void:
 	register_states({
 		1: State.create(STATE_SHIPS_APPROACHING),
@@ -51,6 +50,7 @@ func run_level_up(new_lvl: int, new_state: State):
 
 	match new_state.name:
 		STATE_SHIPS_APPROACHING:
+			good_checked = true
 			await ship_appear()
 			if relief.state.name == Relief.STATE_BOMBS_CREATED_RELIEF:
 				await install_pvo()
