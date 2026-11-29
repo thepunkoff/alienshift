@@ -1,7 +1,6 @@
 extends Entity
 class_name Crystal
 
-@export var summon: Summon
 @export var planet: Planet
 
 const STATE_FOSSILS_BURIED: String = "fossils_buried"
@@ -13,7 +12,6 @@ const STATE_MINERALIZATION_OCCURRED: String = "mineralization_occurred"
 @onready var _path: Path3D = $Path3D2
 @onready var _particles: GPUParticles3D = $GPUParticles3D
 
-var _fossils_bloomed: bool
 var _align_ship_to_planet: bool
 
 func _ready():
@@ -27,7 +25,6 @@ func _ready():
 
 
 func _process(delta: float) -> void:
-
 	if _align_ship_to_planet:
 		_ship.global_basis = Helpers.aligned_to_planet(_ship)
 
@@ -43,12 +40,6 @@ func run_level_up(new_lvl: int, new_state: State):
 			await mineralization_occurred()
 		_:
 			push_error("Fossils state not expected: '%s'." % [new_state.name])
-
-
-func run_synergies() -> void:
-	if not _fossils_bloomed and summon.level > 0:
-		await bloom()
-		_fossils_bloomed = true
 
 
 func run_after_evolve() -> void:
@@ -105,11 +96,20 @@ func bury_fossils():
 
 	_particles.emitting = false
 
+
 func mineralization_occurred():
 	print("Почва пригодна для жизни - нет текста в shuffle")
+	await planet.grow_crystals_small()
 
 
 func bloom():
 	print("Минералы растут как грибы")
-	await planet.grow_crystals()
-	_particles.emitting = false
+	await planet.grow_crystals_big()
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return true

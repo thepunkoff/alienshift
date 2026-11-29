@@ -10,8 +10,6 @@ const STATE_RADIATION_CLEANSING := "radiation_cleansing"
 @onready var _ship_path_follow: PathFollow3D = $Path3D/PathFollow3D
 @onready var _core_purifying_position: Marker3D = $Marker3D
 
-var _core_interaction_processed := false
-
 var core_purified: bool = false
 
 func _ready() -> void:
@@ -21,6 +19,7 @@ func _ready() -> void:
 
 	_ship_path_follow.progress_ratio = 0
 
+
 func run_level_up(new_lvl: int, new_state: State):
 	if new_state == null:
 		return
@@ -29,19 +28,14 @@ func run_level_up(new_lvl: int, new_state: State):
 		STATE_RADIATION_CLEANSING:
 			await cleanse_with_radiation()
 
-func run_synergies() -> void:
-	if _core_interaction_processed:
-		return
+			if core.state.name == Core.STATE_CRACKED or core.state.name == Core.STATE_TAKEN_OUT:
+				await cleanse_core()
+				if core.state.name == Core.STATE_TAKEN_OUT:
+					await core.core_dimmed()
+				else:
+					core_purified = true
 
-	_core_interaction_processed = true
-	if core.state.name == Core.STATE_CRACKED or core.state.name == Core.STATE_TAKEN_OUT:
-		await cleanse_core()
-		if core.state.name == Core.STATE_TAKEN_OUT:
-			await core.core_dimmed()
-		else:
-			core_purified = true
-
-	await _fly_away();
+			await _fly_away();
 
 
 func run_after_evolve() -> void:
@@ -60,6 +54,7 @@ func cleanse_with_radiation() -> void:
 
 	await _ship.enable_ray()
 	await planet.remove_dirt()
+
 
 
 func cleanse_core() -> void:
@@ -86,3 +81,11 @@ func _fly_away():
 	tween.parallel()
 	tween.tween_property(_ship, "rotation:z", 0, Helpers.duration(.5))
 	await tween.finished
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return core_purified

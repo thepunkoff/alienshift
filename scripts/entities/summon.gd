@@ -5,6 +5,7 @@ signal planet_eaten
 
 @export var core: Core
 @export var climate: Climate
+@export var crystal: Crystal
 @export var planet: Planet
 
 const STATE_MONSTER_SUMMONED := "monster_summoned"
@@ -15,9 +16,8 @@ const STATE_WATER_SPREAD_ACCROSS_PLANET := "water_spread_across_planet"
 @onready var _monster: Monster = $Path3D2/PathFollow3D/Monster
 @onready var _monster_path_follow: PathFollow3D = $Path3D2/PathFollow3D
 @onready var _camera: Camera3D = get_viewport().get_camera_3d()
-@onready var _camera_initial_size: float = _camera.size
 
-var _water_vaporated: bool = false
+var _water_evaporated: bool
 
 func _ready() -> void:
 	register_states({
@@ -38,12 +38,9 @@ func run_level_up(new_lvl: int, new_state: State):
 			await summon_monster()
 		STATE_WATER_SPREAD_ACCROSS_PLANET:
 			await water_spread_accross_planet()
-
-
-func run_synergies() -> void:
-	if not _water_vaporated and state.name == STATE_WATER_SPREAD_ACCROSS_PLANET and climate.level == 0:
-		await water_evaporated()
-		_water_vaporated = true
+			if climate.level == 0:
+				await water_evaporated()
+				_water_evaporated = true
 
 
 func summon_monster() -> void:
@@ -54,6 +51,7 @@ func summon_monster() -> void:
 	tween.parallel()
 	await tween.finished
 
+	var camera_initial_size: float = _camera.size
 	await _ship.summon_monster()
 	create_tween().tween_property(_ship_path_follow, "progress_ratio", 0, Helpers.duration(2))
 	tween = create_tween()
@@ -68,8 +66,7 @@ func summon_monster() -> void:
 
 		_monster.eat()
 		for e: Entity in planet.entities_with_ships_near:
-			if e.has_method("escape_monster"):
-				e.escape_monster()
+			e.escape_monster()
 
 		await _monster.started_eating
 		var t: Tween = create_tween()
@@ -87,8 +84,10 @@ func summon_monster() -> void:
 		var t: Tween = create_tween()
 		t.tween_property(_monster_path_follow, "progress_ratio", 0, Helpers.duration(2))
 		t.parallel()
-		t.tween_property(_camera, "size", _camera_initial_size, 2)
+		t.tween_property(_camera, "size", camera_initial_size, 2)
 		await t.finished
+
+		await crystal.bloom()
 
 
 func run_after_evolve() -> void:
@@ -105,3 +104,11 @@ func water_evaporated() -> void:
 	print("Вода испаряется, т.к. климат плохой")
 	SFX.play("evaporation")
 	await planet.evaporate_water()
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return not _water_evaporated

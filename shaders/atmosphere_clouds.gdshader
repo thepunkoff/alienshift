@@ -4,6 +4,8 @@ render_mode blend_mix, depth_draw_never, cull_back, specular_disabled;
 group_uniforms atmosphere;
 uniform vec4 atmosphere_color : source_color = vec4(0.55, 0.85, 1.0, 1.0);
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
+// Fades out everything (atmosphere + clouds). 1 = fully visible, 0 = invisible.
+uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform float haze : hint_range(0.0, 1.0) = 0.1;
 uniform float rim_alpha : hint_range(0.0, 1.0) = 0.6;
 uniform float rim_width : hint_range(0.0, 1.0) = 0.25;
@@ -110,7 +112,7 @@ void fragment() {
 	ALBEDO = col;
 	EMISSION = col * self_light;
 	ROUGHNESS = 1.0;
-	ALPHA = clamp(max(air, cloud_alpha), 0.0, 1.0) * opacity;
+	ALPHA = clamp(max(air, cloud_alpha), 0.0, 1.0) * opacity * fade;
 }
 
 void light() {

@@ -26,15 +26,8 @@ func run_level_up(new_lvl: int, new_state: State):
 	match new_state.name:
 		STATE_SOW_SEEDS:
 			await sow_seeds()
-
-func run_synergies() -> void:
-	if added_water_life:
-		return
-
-	if state.name == STATE_SOW_SEEDS and summon.state.name == Summon.STATE_WATER_SPREAD_ACCROSS_PLANET:
-		await add_life()
-
-	added_water_life = true
+			if summon.state.name == Summon.STATE_WATER_SPREAD_ACCROSS_PLANET:
+				await add_life()
 
 
 func run_after_evolve() -> void:
@@ -69,3 +62,11 @@ func add_life() -> void:
 	await planet.add_soil()
 	await planet.grow_trees()
 	await planet.add_fish()
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return true

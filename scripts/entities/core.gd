@@ -62,10 +62,6 @@ func run_level_up(new_lvl: int, new_state: State):
 			push_error("PlanetCore state not expected: '%s'." % [new_state.name])
 
 
-func run_synergies() -> void:
-	pass
-
-
 func run_after_evolve() -> void:
 	pass
 
@@ -169,3 +165,7 @@ func _aligned_to_planet(node: Node3D) -> Basis:
 	var current_up := node.global_basis.y.normalized()
 	var q := Quaternion(current_up, up)
 	return Basis(q) * node.global_basis
+
+
+func is_good():
+	return true

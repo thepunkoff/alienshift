@@ -21,10 +21,10 @@ const STATE_SHIPS_APPROACHING := "ships_approaching"
 @onready var _explosion_white: GPUParticles3D = $Path3D2/PathFollow3D/Meteor/Explosion/White
 @onready var _meteor_warning: Label = $MeteorWarning
 @onready var _meteor_ok: Label = $MeteorOk
+@onready var _camera: Camera3D = get_viewport().get_camera_3d()
+@onready var _camera_initial_position: Vector3 = _camera.position
 
-var _pvo_decided := false
-var _pvo_installed := false
-var _meteorites_shot := false
+var pvo_installed := false
 var _exploded := false
 
 
@@ -52,23 +52,11 @@ func run_level_up(new_lvl: int, new_state: State):
 	match new_state.name:
 		STATE_SHIPS_APPROACHING:
 			await ship_appear()
-
-
-func run_synergies() -> void:
-	if level == 0:
-		return
-
-	if not _pvo_decided:
-		if relief.state.name == Relief.STATE_BOMBS_CREATED_RELIEF:
-			await pvo_installed()
-			_pvo_installed = true
-		else:
-			await pvo_flew_away()
-		_pvo_decided = true
-
-	if _pvo_installed and life.level == 1 and not _meteorites_shot:
-		await throw_meteor()
-		_meteorites_shot = true
+			if relief.state.name == Relief.STATE_BOMBS_CREATED_RELIEF:
+				await install_pvo()
+				pvo_installed = true
+			else:
+				await pvo_flew_away()
 
 
 func run_after_evolve() -> void:
@@ -78,11 +66,12 @@ func run_after_evolve() -> void:
 func ship_appear() -> void:
 	print("Корабли c ПВО системами подлетают к планете")
 	var tween: Tween = create_tween()
+	tween.tween_property(_camera, "position", _camera_initial_position + Vector3(0, 1, 0), 2)
 	tween.tween_property(_ship_path_follow, "progress_ratio", 1, Helpers.duration(2))
 	await tween.finished
 
 
-func pvo_installed() -> void:
+func install_pvo() -> void:
 	print("ПВО приземляются на горы, горы открываются как крышки, и ПВО устанавливаются в них")
 	await planet.open_mountain()
 	await _drop_pvo()
@@ -91,6 +80,8 @@ func pvo_installed() -> void:
 
 	var tween: Tween = create_tween()
 	tween.tween_property(_ship_path_follow, "progress_ratio", 0, Helpers.duration(2))
+	tween.parallel()
+	tween.tween_property(_camera, "position", _camera_initial_position, Helpers.duration(2))
 	await tween.finished
 
 
@@ -111,6 +102,8 @@ func pvo_flew_away() -> void:
 	tween.tween_interval(Helpers.duration(.5))
 	tween.tween_property(_ship, "rotation:y", 0, Helpers.duration(.5))
 	tween.tween_property(_ship_path_follow, "progress_ratio", 0, Helpers.duration(2))
+	tween.parallel()
+	tween.tween_property(_camera, "position", _camera_initial_position, Helpers.duration(2))
 	await tween.finished
 
 
@@ -181,3 +174,11 @@ func _explode():
 	_explosion_white.emitting = true
 	set_process(false)
 	_exploded = true
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return pvo_installed

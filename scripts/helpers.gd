@@ -25,4 +25,4 @@ static func local_quaternion(node: Node3D, global_b: Basis) -> Quaternion:
 
 func duration(d: float) -> float:
 	var game := get_tree().current_scene as Game
-	return 0. if game and game.skip_animations else d
+	return 0. if game and game.skip_animations else d / game.animation_speed

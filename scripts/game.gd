@@ -2,6 +2,9 @@ extends Node
 class_name Game
 
 @export var skip_animations: bool = false
+@export var animation_speed: float = 1
+@export var autoplay: bool = false
+@export var show_progress_bars: bool = true
 
 @onready var _buttons_parent: Node = $CanvasLayer/HBoxContainer
 @onready var _game_over_label: Label = $CanvasLayer/GameOverLabel
@@ -60,6 +63,8 @@ class_name Game
 var _end_game_started := false
 var _current_button_order: int = 1
 
+var _meteorites_shot := false
+
 func _ready() -> void:
 
 	_entities_sorted_by_synergy_priority = _entities.duplicate()
@@ -78,6 +83,9 @@ func _ready() -> void:
 
 	BackgroundMusic.play()
 
+	if autoplay:
+		await _autoplay()
+
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_SPACE and event.pressed == true:
@@ -86,6 +94,18 @@ func _input(event: InputEvent) -> void:
 		_end_game_test(true)
 	if event is InputEventKey and event.keycode == KEY_1 and event.pressed == true:
 		_end_game_test(false)
+	if event is InputEventKey and event.keycode == KEY_A and event.pressed == true:
+		await _autoplay()
+	if event is InputEventKey and event.keycode == KEY_S and event.pressed == true:
+		animation_speed = 1. if animation_speed == 3. else 3.
+
+
+func _autoplay():
+	var order = _button_entities.keys().duplicate()
+	order.shuffle()
+	for b: EntityButton in order:
+		if not b.get_meta("used", false):
+			await _activate(b)
 
 
 func _activate(button: EntityButton) -> void:
@@ -111,11 +131,7 @@ func _activate(button: EntityButton) -> void:
 
 
 func _evolve(except: Entity) -> void:
-	for entity: Entity in _entities_sorted_by_synergy_priority:
-		if entity.level > 0:
-			await entity.run_synergies()
-			if _end_game_started:
-				return
+	await run_synergies()
 
 	for entity: Entity in _entities:
 		if entity != except and entity.level > 0:
@@ -128,6 +144,12 @@ func _evolve(except: Entity) -> void:
 			await entity.run_after_evolve()
 			if _end_game_started:
 				return
+
+
+func run_synergies():
+	if _pvo.pvo_installed and _life.level == 1 and not _meteorites_shot:
+		await _pvo.throw_meteor()
+		_meteorites_shot = true
 
 
 func _try_end_game():
@@ -156,7 +178,7 @@ func _end_game():
 	for b: EntityButton in _buttons_parent.get_children():
 		b.disabled = false
 		b.button.disabled = true
-		b.enable_score(i * 0.1)
+		b.enable_score(i * 0.1, show_progress_bars)
 		i += 1
 
 	var tween: Tween = create_tween()
@@ -183,7 +205,7 @@ func _end_game_test(is_win: bool):
 	for b: EntityButton in _buttons_parent.get_children():
 		b.disabled = false
 		b.button.disabled = true
-		b.enable_score(i * 0.1)
+		b.enable_score(i * 0.1, show_progress_bars)
 		i += 1
 
 	var tween: Tween = create_tween()

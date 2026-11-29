@@ -5,6 +5,8 @@ const STATE_DOMES_INSTALLED := "domes_installed"
 const STATE_ATMOSPHERE_FORMED := "atmosphere_formed"
 const STATE_CLIMATE_STABILIZED := "climate_stabilized"
 
+@export var planet: Planet
+
 @onready var _ship_1_path_follow: PathFollow3D = $Path3D/PathFollow3D
 @onready var _ship_1: ShipClimate = $Path3D/PathFollow3D/ShipClimate
 
@@ -41,12 +43,19 @@ func run_level_up(new_lvl: int, new_state: State):
 			await remove_domes()
 
 
-func run_synergies() -> void:
-	pass
-
-
 func run_after_evolve() -> void:
 	pass
+
+
+func escape_monster() -> void:
+	var mat := _atmosphere.get_active_material(0).duplicate() as ShaderMaterial
+	_atmosphere.set_surface_override_material(0, mat)
+
+	var tween: Tween = create_tween()
+	tween.tween_property(_atmosphere, "scale", 10 * Vector3.ONE, Helpers.duration(1))
+	tween.parallel()
+	tween.tween_property(mat, "shader_parameter/fade", 0, Helpers.duration(1))
+	await tween.finished
 
 
 func install_domes() -> void:
@@ -107,6 +116,8 @@ func install_domes() -> void:
 	await tween_1.finished
 	await tween_2.finished
 
+	planet.entities_with_ships_near.append(self)
+
 
 func rain() -> void:
 	print("Корабли закачивают дым в купола")
@@ -116,3 +127,7 @@ func rain() -> void:
 func remove_domes() -> void:
 	print("Корабли снимают купола, атмосфера остаётся")
 	_rain.emitting = false
+
+
+func is_good():
+	return true

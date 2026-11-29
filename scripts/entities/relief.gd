@@ -39,10 +39,6 @@ func run_level_up(new_lvl: int, new_state: State):
 			push_error("PlanetCore state not expected: '%s'." % [new_state.name])
 
 
-func run_synergies() -> void:
-	pass
-
-
 func run_after_evolve() -> void:
 	pass
 
@@ -76,3 +72,11 @@ func bombs_created_relief():
 	tween.parallel()
 	tween.tween_property(_ship_2, "quaternion", Helpers.local_quaternion(_ship_2, Basis.IDENTITY), Helpers.duration(1))
 	await tween.finished
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return true

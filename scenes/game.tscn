@@ -98,7 +98,7 @@ gradient = SubResource("Gradient_0sl42")
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0sl42"]
 particle_flag_align_y = true
 emission_shape = 2
-emission_sphere_radius = 2.87
+emission_sphere_radius = 3.06
 radial_velocity_min = -0.39002234
 radial_velocity_max = -0.39002234
 gravity = Vector3(0, 0, 0)
@@ -848,23 +848,20 @@ Button/colors/font_color = Color(0.8, 0.7764706, 0.58431375, 1)
 
 [node name="Game" type="Node" unique_id=1463540394 node_paths=PackedStringArray("correct_order")]
 script = ExtResource("1_uwrxv")
+animation_speed = 3.0
 correct_order = [NodePath("CanvasLayer/HBoxContainer/Core"), NodePath("CanvasLayer/HBoxContainer/Crystal"), NodePath("CanvasLayer/HBoxContainer/Purifying"), NodePath("CanvasLayer/HBoxContainer/Relief"), NodePath("CanvasLayer/HBoxContainer/Climate"), NodePath("CanvasLayer/HBoxContainer/Pvo"), NodePath("CanvasLayer/HBoxContainer/Summon"), NodePath("CanvasLayer/HBoxContainer/Enrichment"), NodePath("CanvasLayer/HBoxContainer/Life"), NodePath("CanvasLayer/HBoxContainer/Construction")]
 
 [node name="Camera" type="Camera3D" parent="." unique_id=780614332]
-transform = Transform3D(1, 0, 0, 0, 0.994151, 0.107999206, 0, -0.107999206, 0.994151, 0, 1.084, 8.906)
+transform = Transform3D(1, 0, 0, 0, 0.994151, 0.107999206, 0, -0.107999206, 0.994151, 0, 0.6631172, 8.906)
 projection = 1
 current = true
 size = 9.35
 
-[node name="ChelCameraDebug" type="Camera3D" parent="." unique_id=1925274936]
-transform = Transform3D(1, 0, 0, 0, 0.994151, 0.107999206, 0, -0.107999206, 0.994151, 0.6353896, 2.109126, 8.906)
-projection = 1
-size = 4.1
-
 [node name="Planet" parent="." unique_id=969387141 instance=ExtResource("2_pl11u")]
 
-[node name="Climate" type="Node" parent="." unique_id=755252094 groups=["entity"]]
+[node name="Climate" type="Node" parent="." unique_id=755252094 node_paths=PackedStringArray("planet") groups=["entity"]]
 script = ExtResource("7_5newe")
+planet = NodePath("../Planet")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Climate" unique_id=345504924]
 libraries/ = SubResource("AnimationLibrary_qnb83")
@@ -933,11 +930,13 @@ loop = false
 
 [node name="ShipConstruction" parent="Construction/Path3D/PathFollow3D" unique_id=1171368379 instance=ExtResource("7_sww3w")]
 
-[node name="ChelCameraPosition" type="Marker3D" parent="Construction" unique_id=2131511217]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6353896, 2.109126, 8.906)
-
 [node name="InitialCameraPosition" type="Marker3D" parent="Construction" unique_id=77222917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.084, 8.906)
+
+[node name="ChelCameraDebug" type="Camera3D" parent="Construction" unique_id=1925274936]
+transform = Transform3D(1, 0, 0, 0, 0.994151, 0.107999206, 0, -0.107999206, 0.994151, 0.4363609, 2.109126, 8.906)
+projection = 1
+size = 2.0
 
 [node name="Core" type="Node" parent="." unique_id=266317937 node_paths=PackedStringArray("planet") groups=["entity"]]
 script = ExtResource("2_yqjtg")
@@ -962,9 +961,8 @@ loop = false
 [node name="ShipCore" parent="Core/Path3D/PathFollow3D" unique_id=2067125825 instance=ExtResource("9_suyxu")]
 transform = Transform3D(1.036, 0, 0, 0, 1.0359999, 0, 0, 0, 1.036, 0, 0, 0)
 
-[node name="Crystal" type="Node" parent="." unique_id=180190775 node_paths=PackedStringArray("summon", "planet") groups=["entity"]]
+[node name="Crystal" type="Node" parent="." unique_id=180190775 node_paths=PackedStringArray("planet") groups=["entity"]]
 script = ExtResource("3_lbhrr")
-summon = NodePath("../Summon")
 planet = NodePath("../Planet")
 
 [node name="Path3D" type="Path3D" parent="Crystal" unique_id=488520954]
@@ -1202,7 +1200,6 @@ text = "THREAT ELIMINATED"
 [node name="Relief" type="Node" parent="." unique_id=58858047 node_paths=PackedStringArray("planet") groups=["entity"]]
 script = ExtResource("4_iywne")
 planet = NodePath("../Planet")
-synergy_priority = null
 
 [node name="Path3D" type="Path3D" parent="Relief" unique_id=1733710596]
 transform = Transform3D(1, 0, 0, 0, 0.9942, 0.108, 0, -0.108, 0.9942, 0, 0, 0)
@@ -1226,10 +1223,11 @@ loop = false
 
 [node name="ShipRelief" parent="Relief/Path3D2/PathFollow3D" unique_id=98974581 instance=ExtResource("22_twgab")]
 
-[node name="Summon" type="Node" parent="." unique_id=227231354 node_paths=PackedStringArray("core", "climate", "planet") groups=["entity"]]
+[node name="Summon" type="Node" parent="." unique_id=227231354 node_paths=PackedStringArray("core", "climate", "crystal", "planet") groups=["entity"]]
 script = ExtResource("14_sgl2t")
 core = NodePath("../Core")
 climate = NodePath("../Climate")
+crystal = NodePath("../Crystal")
 planet = NodePath("../Planet")
 
 [node name="Path3D" type="Path3D" parent="Summon" unique_id=243414667]

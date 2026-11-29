@@ -12,6 +12,8 @@ const STATE_VEGETATION_GROWN := "vegetation_grown"
 @onready var _ship_path_follow: PathFollow3D = $Path3D/PathFollow3D
 @onready var _bubbles: GPUParticles3D = $GPUParticles3D
 
+var _vegetation_died: bool
+
 func _ready() -> void:
 	register_states({
 		1: State.create(STATE_SLIME_ABSORBED),
@@ -22,6 +24,7 @@ func _ready() -> void:
 
 
 var _died_vegetation: bool = false
+var _sinked_houses: bool = false
 
 func run_level_up(new_lvl: int, new_state: State):
 	if new_state == null:
@@ -29,24 +32,22 @@ func run_level_up(new_lvl: int, new_state: State):
 
 	match new_state.name:
 		STATE_SLIME_ABSORBED:
-			await enrich_soil()
+			var need_sink_houses = construction.level >= construction.get_level_by_name(Construction.STATE_HOUSES_LOWERED)
+			await enrich_soil(need_sink_houses)
+			if need_sink_houses:
+				_sinked_houses = true
 		STATE_VEGETATION_GROWN:
 			await grow_vegetation()
-
-func run_synergies() -> void:
-	if _died_vegetation:
-		return
-
-	if state.name == STATE_VEGETATION_GROWN and crystal.state.name != Crystal.STATE_MINERALIZATION_OCCURRED:
-		await died_vegetation()
-		_died_vegetation = true
+			if crystal.state.name != Crystal.STATE_MINERALIZATION_OCCURRED:
+				await died_vegetation()
+				_vegetation_died = true
 
 
 func run_after_evolve() -> void:
 	pass
 
 
-func enrich_soil() -> void:
+func enrich_soil(need_sink_houses: bool) -> void:
 	print("Прилетают машины со шлангами, льют розовую густую капающую жижу на планету, и она впитывается")
 	var tween: Tween = create_tween()
 	tween.tween_property(_ship_path_follow, "progress_ratio", 1, Helpers.duration(2))
@@ -56,7 +57,6 @@ func enrich_soil() -> void:
 	await _ship.prepare_hose()
 	await get_tree().create_timer(Helpers.duration(.5)).timeout
 
-	var need_sink_houses = construction.level >= construction.get_level_by_name(Construction.STATE_HOUSES_LOWERED)
 	planet.add_sludge(need_sink_houses)
 	SFX.play("slime_deploy")
 	await _ship.drain_liquid()
@@ -78,3 +78,11 @@ func grow_vegetation() -> void:
 func died_vegetation() -> void:
 	print("Почва становится осенней, гнилой")
 	await planet.die_grass()
+
+
+func escape_monster() -> void:
+	pass
+
+
+func is_good():
+	return not _vegetation_died and not _sinked_houses

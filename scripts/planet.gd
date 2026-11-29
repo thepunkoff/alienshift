@@ -36,6 +36,13 @@ const WOBBLE_KEYS: Array[Basis] = [
 
 
 var entities_with_ships_near: Array[Entity] = []
+
+var chel_house: House:
+	get:
+		var houses := get_tree().get_nodes_in_group("house")
+		var chel_house_idx := houses.find_custom(func(x: Node): return x.has_meta("chel_house"))
+		return houses[chel_house_idx] if chel_house_idx != -1 else null
+
 var _has_soil: bool
 
 var _rest_basis: Basis = Basis.IDENTITY
@@ -195,7 +202,14 @@ func add_soil():
 	_has_soil = true
 
 
-func grow_crystals():
+func grow_crystals_small():
+	var tween: Tween = create_tween()
+	tween.set_trans(Tween.TRANS_ELASTIC)
+	tween.tween_property(_crystals, "scale", Vector3.ONE * 0.9, Helpers.duration(1))
+	await tween.finished
+
+
+func grow_crystals_big():
 	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_ELASTIC)
 	tween.tween_property(_crystals, "scale", Vector3.ONE, Helpers.duration(1))
@@ -278,9 +292,8 @@ func add_fish():
 
 
 ## Возвращает ссылку на домик, откуда будет выбегать чел.
-func grow_houses() -> House:
+func grow_houses():
 	var houses := get_tree().get_nodes_in_group("house")
-	var chel_house_idx := houses.find_custom(func(x: Node): return x.has_meta("chel_house"))
 
 	var hammers := get_tree().get_nodes_in_group("hammer")
 	var j: int = 0
@@ -324,8 +337,6 @@ func grow_houses() -> House:
 		hammer.hide()
 
 		j += 1
-
-	return houses[chel_house_idx] if chel_house_idx != -1 else null
 
 
 func grow_trees():

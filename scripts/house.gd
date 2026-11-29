@@ -18,10 +18,24 @@ func release_chel():
 	await tween.finished
 	_chel_animation_player.play("chel_action")
 	create_tween().tween_property(_chel, "position:z", 0.8, Helpers.duration(2))
-	await _chel_animation_player.animation_finished
 	tween = create_tween()
+	tween.tween_interval(1)
 	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 1, Helpers.duration(0.2))
-	await tween.finished
+	tween.tween_interval(0.3)
+	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 0, Helpers.duration(0.2))
+	tween.tween_interval(0.3)
+	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 1, Helpers.duration(0.2))
+	tween.tween_interval(0.3)
+	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 0, Helpers.duration(0.2))
+	tween.tween_interval(0.3)
+	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 1, Helpers.duration(0.2))
+	tween.tween_interval(0.3)
+	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 0, Helpers.duration(0.2))
+	tween.tween_interval(0.3)
+	tween.tween_property(_chel_mesh, "blend_shapes/heart_face", 1, Helpers.duration(0.2))
+	await _chel_animation_player.animation_finished
+	if tween.is_running():
+		await tween.finished
 
 
 func enable_building():

@@ -6,6 +6,8 @@ signal pressed
 
 @export var tip_text: String = ""
 @export var entity: Entity
+@export var good_progress_bar_color: Color
+@export var bad_progress_bar_color: Color
 
 @onready var texture_rect: TextureRect = $Panel/Panel/MarginContainer/Button/TextureRect
 @onready var button: Button = $Panel/Panel/MarginContainer/Button
@@ -15,6 +17,9 @@ signal pressed
 @onready var order_label: Label = $Panel/Panel/MarginContainer/Button/Order
 @onready var tip_label: Label = $Tip
 @onready var initial_button_pos_y: float = position.y
+@onready var progress_bar: ProgressBar = $Panel/Score/MarginContainer/ProgressBar
+@onready var progress_bar_label: Label = $Panel/Score/MarginContainer/ProgressBar/Label
+
 
 var hover_tween: Tween
 
@@ -35,18 +40,32 @@ var disabled: bool = false:
 			panel_outer.modulate = Color.html("#838383") if value else Color.WHITE
 
 
-func enable_score(delay: float):
-	order_label.text = str(get_meta("order", ""))
-	score_label.text = "LVL %d" % [entity.level]
+func enable_score(delay: float, show_progress_bars: bool):
+
 	var tween: Tween = create_tween()
-	tween.tween_interval(delay)
-	tween.tween_property(panel_outer, "size:y", 115, 0.2)
-	tween.parallel()
-	tween.tween_property(panel_outer, "position:y", -35, 0.2)
-	tween.parallel()
-	tween.tween_property(score_label, "self_modulate:a", 1, 0.2)
+
+	if show_progress_bars:
+		# score_label.text = "LVL %d" % [entity.level]
+		var dup: StyleBoxFlat = progress_bar.get_theme_stylebox("fill").duplicate() as StyleBoxFlat
+		dup.bg_color = bad_progress_bar_color if not entity.is_good() else good_progress_bar_color
+		dup.border_color = Color.from_hsv(dup.bg_color.h, dup.bg_color.s, dup.bg_color.v + 0.2, dup.bg_color.a)
+		progress_bar.add_theme_stylebox_override("fill", dup)
+		var cur_states = entity._states.values().find(entity.state)
+		var max_states = entity._states.size() - 1
+		progress_bar.value = 100. * cur_states / max_states
+		progress_bar_label.text = "%d/%d" % [cur_states, max_states]
+		tween.tween_property(panel_outer, "size:y", 115, 0.2)
+		tween.parallel()
+		tween.tween_property(panel_outer, "position:y", -35, 0.2)
+		tween.parallel()
+		tween.tween_property(progress_bar, "modulate:a", 1, 0.2)
+
+	order_label.text = str(get_meta("order", ""))
 	tween.parallel()
 	tween.tween_property(order_label, "self_modulate:a", 1, 0.2)
+
+	tween.tween_interval(delay)
+	tween.tween_property(score_label, "self_modulate:a", 1, 0.2)
 	tween.parallel()
 	tween.tween_property(texture_rect, "self_modulate:a", 0.5, 0.2)
 	await tween.finished
@@ -65,6 +84,7 @@ func _ready() -> void:
 	mouse_exited.connect(_on_mouse_exited)
 	tip_label.hide()
 	tip_label.text = tip_text
+	progress_bar.modulate.a = 0;
 
 
 func _on_mouse_entered():
