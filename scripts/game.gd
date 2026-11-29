@@ -9,6 +9,7 @@ class_name Game
 @onready var _buttons_parent: Node = $CanvasLayer/HBoxContainer
 @onready var _game_over_label: Label = $CanvasLayer/GameOverLabel
 @onready var _try_again_button: Button = $CanvasLayer/TryAgainButton
+@onready var _restart_button: Button = $CanvasLayer/RestartButton
 @onready var _dark: ColorRect = $CanvasLayer/ColorRect
 @onready var game_over_pictures: Control = $CanvasLayer/GameOverPictures
 
@@ -76,6 +77,7 @@ func _ready() -> void:
 	_game_over_label.visible_ratio = 0
 	_try_again_button.self_modulate.a = 0
 	_try_again_button.pressed.connect(get_tree().reload_current_scene)
+	_restart_button.pressed.connect(get_tree().reload_current_scene)
 
 	var warmup := ShaderWarmup.new()
 	warmup.scene_root = self
@@ -88,6 +90,8 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	return
+	
 	if event is InputEventKey and event.keycode == KEY_SPACE and event.pressed == true:
 		_end_game()
 	if event is InputEventKey and event.keycode == KEY_0 and event.pressed == true:
