@@ -99,12 +99,12 @@ func bury_fossils():
 
 func mineralization_occurred():
 	print("Почва пригодна для жизни - нет текста в shuffle")
-	await planet.grow_crystals_small()
+	await planet.grow_crystals_big()
 
 
 func bloom():
 	print("Минералы растут как грибы")
-	await planet.grow_crystals_big()
+	await planet.grow_crystals_small()
 
 
 func escape_monster() -> void:
