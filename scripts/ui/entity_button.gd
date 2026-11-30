@@ -63,6 +63,10 @@ func enable_score(delay: float, show_progress_bars: bool):
 		tween.parallel()
 		tween.tween_property(panel_outer, "position:y", -35, 0.2)
 		tween.parallel()
+		tween.tween_property(tip_label, "offset_top", tip_label.offset_top - 35, 0.2)
+		tween.parallel()
+		tween.tween_property(tip_label, "offset_bottom", tip_label.offset_bottom - 35, 0.2)
+		tween.parallel()
 		tween.tween_property(progress_bar, "modulate:a", 1, 0.2)
 
 	order_label.text = "" if order == 0 else str(order)
