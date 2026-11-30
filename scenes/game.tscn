@@ -1125,7 +1125,7 @@ visible = false
 curve = SubResource("Curve3D_nepv3")
 
 [node name="PathFollow3D" type="PathFollow3D" parent="Pvo/Path3D3" unique_id=2106902264]
-transform = Transform3D(0, 0.9999978, 0, 0, 0, -0.9999964, -0.9999936, 0, 0, -0.14507665, 2.3680184, 0.7057345)
+transform = Transform3D(-0.9999936, 0, 0, 0, 0.0062342742, -0.999977, 0, -0.99997836, -0.006234266, -0.14507665, 2.3680184, 0.7057345)
 rotation_mode = 4
 
 [node name="Bullet" parent="Pvo/Path3D3/PathFollow3D" unique_id=1150002910 instance=ExtResource("24_fedci")]
