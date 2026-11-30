@@ -70,7 +70,7 @@ var _current_button_order: int = 1
 var _meteorites_shot := false
 
 func _ready() -> void:
-
+	_restart_button.show()
 	_entities_sorted_by_synergy_priority = _entities.duplicate()
 	_entities_sorted_by_synergy_priority.sort_custom(func(a: Entity, b: Entity): return a.synergy_priority > b.synergy_priority)
 
@@ -223,6 +223,7 @@ func _end_game():
 		b.enable_score(i * 0.1, show_progress_bars)
 		i += 1
 
+	_restart_button.hide()
 	var tween: Tween = create_tween()
 	tween.tween_property(_game_over_label, "visible_ratio", 1, 2)
 	tween.parallel()
@@ -249,7 +250,9 @@ func _end_game_test(is_win: bool):
 		b.button.disabled = true
 		b.enable_score(i * 0.1, show_progress_bars)
 		i += 1
-
+	
+	_restart_button.hide()
+	
 	var tween: Tween = create_tween()
 	tween.tween_property(_game_over_label, "visible_ratio", 1, 2)
 	tween.parallel()
