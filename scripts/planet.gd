@@ -97,8 +97,8 @@ func _ready() -> void:
 	_tree_parent.scale = Vector3.ONE * 0.6
 	_water.scale = Vector3.ONE * 0.9
 
-	await add_all()
-	await die_trees()
+	if Engine.is_editor_hint():
+		return
 
 
 func add_all():

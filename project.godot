@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="AlienShift"
+config/name="Terraform Inc."
 run/main_scene="uid://c4upih4578mj3"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 boot_splash/bg_color=Color(0.075, 0.055, 0.13, 1)

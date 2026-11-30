@@ -413,6 +413,7 @@ parameters/OneShot/internal_active = false
 parameters/OneShot/request = 0
 
 [node name="TreeParent" type="Node3D" parent="." unique_id=1836794817]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 script = ExtResource("14_xa7tn")
 
 [node name="Tree" parent="TreeParent" unique_id=1874084534 instance=ExtResource("14_y5i4l")]
