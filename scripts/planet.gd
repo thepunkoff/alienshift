@@ -45,6 +45,7 @@ var chel_house: House:
 		return houses[chel_house_idx] if chel_house_idx != -1 else null
 
 var has_dirt: bool
+var has_big_crystals: bool
 
 var _has_soil: bool
 var _rest_basis: Basis = Basis.IDENTITY
@@ -96,6 +97,9 @@ func _ready() -> void:
 	_tree_parent.scale = Vector3.ONE * 0.6
 	_water.scale = Vector3.ONE * 0.9
 
+	await add_all()
+	await die_trees()
+
 
 func add_all():
 	change_landscape()
@@ -118,8 +122,6 @@ func grow_grass_small():
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(_grass, "blend_shapes/growing", 0.3, Helpers.duration(1.5))
 	tween.tween_property(_grass, "scale", Vector3.ONE, Helpers.duration(1.5))
-	tween.tween_property(_house_parent, "scale", _house_parent.scale + Vector3.ONE * 0.030, Helpers.duration(1.5))
-	tween.tween_property(_tree_parent, "scale", _tree_parent.scale + Vector3.ONE * 0.030, Helpers.duration(1.5))
 	await tween.finished
 
 
@@ -127,27 +129,15 @@ func grow_grass_full():
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(_grass, "blend_shapes/growing", 0, Helpers.duration(1.5))
 	tween.tween_property(_grass, "scale", Vector3.ONE, Helpers.duration(1.5))
-	tween.tween_property(_house_parent, "scale", _house_parent.scale + Vector3.ONE * 0.030, Helpers.duration(1.5))
-	tween.tween_property(_tree_parent, "scale", _tree_parent.scale + Vector3.ONE * 0.030, Helpers.duration(1.5))
+	tween.tween_property(_house_parent, "scale", _house_parent.scale + Vector3.ONE * 0.009, Helpers.duration(1.5))
+	tween.tween_property(_tree_parent, "scale", _tree_parent.scale + Vector3.ONE * 0.009, Helpers.duration(1.5))
 	await tween.finished
 
 
-func _make_dead_grass_material() -> StandardMaterial3D:
+func die_grass():
 	var mat := _grass.get_active_material(0).duplicate() as StandardMaterial3D
 	mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	mat.emission = Color.WHITE
-	return mat
-
-
-## Для ShaderWarmup: die_grass() создает новый вариант шейдера травы прямо во время игры.
-func get_shader_warmup_nodes() -> Array[Node3D]:
-	var grass := _grass.duplicate(0) as MeshInstance3D
-	grass.set_surface_override_material(0, _make_dead_grass_material())
-	return [grass]
-
-
-func die_grass():
-	var mat := _make_dead_grass_material()
 	_grass.set_surface_override_material(0, mat)
 
 	var dead := Color.html("#df6e27")
@@ -213,18 +203,28 @@ func add_soil():
 	_has_soil = true
 
 
-func grow_crystals_small():
+var _has_small_crystals: bool = false
+func grow_crystals_step():
+	if not _has_small_crystals:
+		await _grow_crystals_small()
+		_has_small_crystals = true
+	else:
+		await _grow_crystals_big()
+
+
+func _grow_crystals_small():
 	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_ELASTIC)
 	tween.tween_property(_crystals, "scale", Vector3.ONE * 0.9, Helpers.duration(1))
 	await tween.finished
 
 
-func grow_crystals_big():
+func _grow_crystals_big():
 	var tween: Tween = create_tween()
 	tween.set_trans(Tween.TRANS_ELASTIC)
 	tween.tween_property(_crystals, "scale", Vector3.ONE, Helpers.duration(1))
 	await tween.finished
+	has_big_crystals = true
 
 
 func add_dirt():
@@ -356,6 +356,21 @@ func grow_houses():
 func grow_trees():
 	var tween: Tween = create_tween()
 	tween.tween_property(_tree_parent, "scale", _tree_parent.scale + Vector3.ONE * 0.4, Helpers.duration(1.5))
+	await tween.finished
+
+
+func die_trees():
+	var tween: Tween = create_tween().set_parallel()
+	for tree: Node3D in _tree_parent.get_children():
+		var mesh: MeshInstance3D = tree.get_node("tree/Cube_004") as MeshInstance3D
+		var mat := mesh.get_active_material(0).duplicate() as StandardMaterial3D
+		mesh.set_surface_override_material(0, mat)
+		tween.tween_property(mat, "emission", Color.html("#680c0e"), Helpers.duration(2))
+		tween.tween_property(mat, "emission_energy_multiplier", 0.55, Helpers.duration(2))
+		if tree.get_meta("fall", false) == true:
+			tween.tween_property(mesh, "blend_shapes/leaves_small", 1, Helpers.duration(1.7))
+			tween.tween_property(mesh, "blend_shapes/fall_down", 1, Helpers.duration(3))
+
 	await tween.finished
 
 

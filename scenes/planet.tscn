@@ -390,7 +390,7 @@ root_node = NodePath("../..")
 libraries/ = SubResource("AnimationLibrary_11eka")
 
 [node name="crystals" parent="." unique_id=1567000235 instance=ExtResource("8_m5dqw")]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+transform = Transform3D(0.7975635, 0.04629012, -0.041829165, -0.028765434, 0.74878544, 0.2801659, 0.055362474, -0.27780858, 0.74816936, 0, 0, 0)
 
 [node name="crystals" parent="crystals" index="0" unique_id=1277257441]
 material_overlay = ExtResource("8_qa7os")
@@ -413,7 +413,6 @@ parameters/OneShot/internal_active = false
 parameters/OneShot/request = 0
 
 [node name="TreeParent" type="Node3D" parent="." unique_id=1836794817]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 script = ExtResource("14_xa7tn")
 
 [node name="Tree" parent="TreeParent" unique_id=1874084534 instance=ExtResource("14_y5i4l")]
@@ -421,27 +420,33 @@ transform = Transform3D(0.19100466, 0, 0, 0, 0.19100466, 0, 0, 0, 0.19100466, 0,
 
 [node name="Tree2" parent="TreeParent" unique_id=163562246 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(0.14825843, 0.006676619, -0.028294837, -0.028837414, 0.05241224, -0.13873391, 0.0036849051, 0.14154193, 0.05270713, 0.09105788, 0.71481514, 1.9303948)
+metadata/fall = true
 
 [node name="Tree3" parent="TreeParent" unique_id=1227263481 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(0.19941302, -0.08874627, 0.023445714, 0.08874627, 0.17208076, -0.103457585, 0.023445725, 0.103457585, 0.19219257, -0.84311855, 1.634824, 0.98288125)
+metadata/fall = true
 
 [node name="Tree4" parent="TreeParent" unique_id=2120295583 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(-0.037686635, 0.14554502, -0.025749955, -0.14779416, -0.037434228, 0.0047183963, -0.0018172356, 0.026115535, 0.150271, 1.9340715, -0.49744394, 0.34703568)
+metadata/fall = true
 
 [node name="Tree5" parent="TreeParent" unique_id=723105562 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(-0.12334639, -0.2171875, 0, 0.2171875, -0.12334639, 0, 0, 0, 0.24976937, -1.8041301, -1.0246121, 0)
+metadata/fall = true
 
 [node name="Tree6" parent="TreeParent" unique_id=1894802847 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(0.16402967, 0.119082585, -0.030636676, 0.007864766, -0.06113372, -0.19551423, -0.122708656, 0.15526432, -0.053484388, 1.2074305, -0.6198609, 1.5742924)
 
 [node name="Tree7" parent="TreeParent" unique_id=146324681 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(-0.12288353, 0.22010595, -0.0050670845, 0.22016385, 0.12286193, -0.0023424367, 0.00042424508, -0.005566181, -0.2520744, 1.8068331, 1.0085651, -0.045692466)
+metadata/fall = true
 
 [node name="Tree8" parent="TreeParent" unique_id=2028478958 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(0.104228556, -0.017523821, -0.008049655, -0.019238636, -0.09753045, -0.036785305, -0.0013251943, 0.037632424, -0.09908339, -0.33870316, -1.8850869, 0.7273666)
 
 [node name="Tree9" parent="TreeParent" unique_id=2101658879 instance=ExtResource("14_y5i4l")]
 transform = Transform3D(0.12953664, -0.2229816, 0.024092836, 0.18324195, 0.12126486, 0.1371066, -0.12931994, -0.05152706, 0.2184086, -1.7733577, 0.96441144, -0.4097913)
+metadata/fall = true
 
 [node name="HouseParent" type="Node3D" parent="." unique_id=137330338]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
@@ -489,70 +494,60 @@ radius = 2.0
 
 [node name="Fish1" type="GPUParticles3D" parent="." unique_id=303375362]
 transform = Transform3D(0.6866376, 0.6405748, -0.3437916, -0.65583086, 0.74984336, 0.08729826, 0.3137108, 0.16552688, 0.9349794, -0.85579604, 0.17521556, 1.6834683)
-emitting = false
 visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
 process_material = SubResource("ParticleProcessMaterial_11eka")
 draw_pass_1 = SubResource("QuadMesh_kp5tw")
 
 [node name="Fish2" type="GPUParticles3D" parent="." unique_id=289760716]
 transform = Transform3D(0.7311651, -0.24165936, 0.6379642, 0.040919457, 0.94900835, 0.31258464, -0.68097204, -0.20244586, 0.7037703, 1.1516275, 0.72418797, 1.398159)
-emitting = false
 visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
 process_material = SubResource("ParticleProcessMaterial_n1t4m")
 draw_pass_1 = SubResource("QuadMesh_kp5tw")
 
 [node name="Hammer" parent="." unique_id=1625781424 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(0.27185985, 0.10470999, -0.07161039, -0.123009, 0.25898278, -0.08829898, 0.031000243, 0.1093789, 0.27762428, 0.7329702, 1.8128792, 0.76565224)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer/Hammer" parent_id_path=PackedInt32Array(1625781424, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer2" parent="." unique_id=1149332396 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(-0.24800941, 0.07115211, -0.15306444, -0.15950838, -0.009807321, 0.25389153, 0.05521255, 0.29127514, 0.045938883, 0.49806452, -0.0686514, 2.038926)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer2/Hammer" parent_id_path=PackedInt32Array(1149332396, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer3" parent="." unique_id=852286819 groups=["hammer"] instance=ExtResource("16_y5i4l")]
-transform = Transform3D(0.23810306, -0.13963705, 0.11750926, 0.065432504, 0.24563874, 0.15931164, -0.17036878, -0.100812204, 0.22541378, -0.97745925, 1.7194712, -0.7056854)
-visible = false
+transform = Transform3D(0.23810306, -0.13963705, 0.11750926, 0.065432504, 0.24563874, 0.15931164, -0.17036878, -0.100812204, 0.22541378, -0.9774593, 1.7194712, -0.7056854)
 
 [node name="MeshInstance3D" parent="Hammer3/Hammer" parent_id_path=PackedInt32Array(852286819, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer4" parent="." unique_id=457962818 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(-0.25093043, -0.15965442, 0.03929875, 0.13393971, -0.15689991, 0.21781315, -0.09536287, 0.19973202, 0.20251676, -1.1175814, -1.0982989, 1.398124)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer4/Hammer" parent_id_path=PackedInt32Array(457962818, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer5" parent="." unique_id=1644141108 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(0.09114595, -0.2733235, -0.083586425, 0.28136984, 0.070384964, 0.07666144, -0.05023381, -0.10168693, 0.2777343, -1.9132643, 0.4926951, -0.7118083)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer5/Hammer" parent_id_path=PackedInt32Array(1644141108, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer6" parent="." unique_id=1861585456 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(-0.1357786, 0.18434651, -0.19385703, -0.24320145, -0.1756187, 0.003336774, -0.11143266, 0.15866458, 0.22892866, 1.2904253, -1.229331, 1.1106519)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer6/Hammer" parent_id_path=PackedInt32Array(1861585456, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer7" parent="." unique_id=47469911 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(0.15307356, 0.19653392, 0.16716132, -0.2397322, 0.18019326, 0.0076726833, -0.095378, -0.13749477, 0.24899444, 1.3757377, 1.2613523, -0.96246326)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer7/Hammer" parent_id_path=PackedInt32Array(47469911, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)
 
 [node name="Hammer8" parent="." unique_id=494558345 groups=["hammer"] instance=ExtResource("16_y5i4l")]
 transform = Transform3D(0.24915051, -0.10832694, 0.12723722, 0.16657305, 0.14278997, -0.20460807, 0.013321213, 0.24057497, 0.17873512, -0.7582883, 0.99952966, 1.6840246)
-visible = false
 
 [node name="MeshInstance3D" parent="Hammer8/Hammer" parent_id_path=PackedInt32Array(494558345, 1625781424) index="0" unique_id=962302946]
 transform = Transform3D(0.99999976, 0, 0, 0, 0.9999998, 0, 0, 0, 0.99999976, 0, 0.29636484, 0)

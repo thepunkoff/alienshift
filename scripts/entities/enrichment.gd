@@ -12,7 +12,6 @@ const STATE_VEGETATION_GROWN := "vegetation_grown"
 @onready var _ship_path_follow: PathFollow3D = $Path3D/PathFollow3D
 @onready var _bubbles: GPUParticles3D = $GPUParticles3D
 
-var _vegetation_died: bool
 
 func _ready() -> void:
 	register_states({
@@ -23,7 +22,7 @@ func _ready() -> void:
 	_ship_path_follow.progress_ratio = 0
 
 
-var _died_vegetation: bool = false
+var _vegetation_died: bool
 var _sunk_houses: bool = false
 
 func run_level_up(new_lvl: int, new_state: State):

@@ -9,6 +9,5 @@ albedo_color = Color(0, 0, 0, 1)
 albedo_texture = ExtResource("1_t1b6c")
 metallic_specular = 0.0
 emission_enabled = true
-emission_energy_multiplier = 0.9
 emission_texture = ExtResource("1_t1b6c")
 normal_texture = ExtResource("1_t1b6c")

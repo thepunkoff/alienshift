@@ -99,18 +99,18 @@ func bury_fossils():
 
 func mineralization_occurred():
 	print("Почва пригодна для жизни - нет текста в shuffle")
-	await planet.grow_crystals_big()
+	await planet.grow_crystals_step()
 
 
-func bloom():
+func make_crystals_bigger():
 	print("Минералы растут как грибы")
-	await planet.grow_crystals_small()
+	await planet.grow_crystals_step()
+	good_checked = true
 
 
 func escape_monster() -> void:
 	pass
 
 
-var always_good: bool = true
 func is_good():
-	return true
+	return planet.has_big_crystals

@@ -145,7 +145,8 @@ func put_inside():
 
 
 func core_purified():
-	var mat := _core.get_active_material(0)
+	var mat := _core.get_active_material(0).duplicate()
+	_core.set_surface_override_material(0, mat)
 	var tween: Tween = create_tween()
 	tween.tween_property(mat, "shader_parameter/crack_amount", 0, 2.0)
 	tween.parallel()
@@ -155,7 +156,8 @@ func core_purified():
 
 func core_dimmed():
 	print("Очищение рано сработало на ядро, ядро тускнеет")
-	var mat := _core.get_active_material(0)
+	var mat := _core.get_active_material(0).duplicate()
+	_core.set_surface_override_material(0, mat)
 	var tween: Tween = create_tween()
 	tween.tween_property(mat, "shader_parameter/desaturate", 0.8, 2.0)
 	tween.parallel()

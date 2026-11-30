@@ -35,7 +35,10 @@ func run_level_up(new_lvl: int, new_state: State):
 
 	match new_state.name:
 		STATE_MONSTER_SUMMONED:
-			await summon_monster()
+			var added_water = await summon_monster()
+			if added_water and crystal.state.name == Crystal.STATE_FOSSILS_BURIED or crystal.state.name == Crystal.STATE_MINERALIZATION_OCCURRED:
+				await crystal.make_crystals_bigger()
+
 		STATE_WATER_SPREAD_ACCROSS_PLANET:
 			good_checked = true
 			await water_spread_accross_planet()
@@ -44,7 +47,7 @@ func run_level_up(new_lvl: int, new_state: State):
 				_water_evaporated = true
 
 
-func summon_monster() -> void:
+func summon_monster() -> bool:
 	print("Чуваки-шаманы призывают огромного космического монстра, и тот рыгает зеленую жижу на землю лужами")
 	SFX.play("monster_summon")
 	var tween: Tween = create_tween()
@@ -78,6 +81,7 @@ func summon_monster() -> void:
 		await t.finished
 		await _monster.eaten
 		planet_eaten.emit()
+		return false
 	else:
 		await _monster.sniff()
 		await planet.add_partial_water()
@@ -87,8 +91,8 @@ func summon_monster() -> void:
 		t.parallel()
 		t.tween_property(_camera, "size", camera_initial_size, 2)
 		await t.finished
+		return true
 
-		await crystal.bloom()
 
 
 func run_after_evolve() -> void:

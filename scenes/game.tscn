@@ -842,6 +842,7 @@ Button/colors/font_color = Color(0.8, 0.7764706, 0.58431375, 1)
 
 [node name="Game" type="Node" unique_id=1463540394 node_paths=PackedStringArray("correct_order")]
 script = ExtResource("1_uwrxv")
+enable_debug_actions = true
 correct_order = [NodePath("CanvasLayer/HBoxContainer/Core"), NodePath("CanvasLayer/HBoxContainer/Crystal"), NodePath("CanvasLayer/HBoxContainer/Purifying"), NodePath("CanvasLayer/HBoxContainer/Relief"), NodePath("CanvasLayer/HBoxContainer/Climate"), NodePath("CanvasLayer/HBoxContainer/Pvo"), NodePath("CanvasLayer/HBoxContainer/Summon"), NodePath("CanvasLayer/HBoxContainer/Enrichment"), NodePath("CanvasLayer/HBoxContainer/Life"), NodePath("CanvasLayer/HBoxContainer/Construction")]
 
 [node name="Camera" type="Camera3D" parent="." unique_id=780614332]
@@ -1015,9 +1016,10 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_05nbr")
 draw_pass_1 = SubResource("SphereMesh_oaba0")
 
-[node name="Life" type="Node" parent="." unique_id=239157618 node_paths=PackedStringArray("summon", "planet") groups=["entity"]]
+[node name="Life" type="Node" parent="." unique_id=239157618 node_paths=PackedStringArray("summon", "crystal", "planet") groups=["entity"]]
 script = ExtResource("10_qnb83")
 summon = NodePath("../Summon")
+crystal = NodePath("../Crystal")
 planet = NodePath("../Planet")
 
 [node name="Path3D" type="Path3D" parent="Life" unique_id=1331952682]
