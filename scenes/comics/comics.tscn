@@ -3,17 +3,10 @@
 [ext_resource type="Script" uid="uid://cf7so2pefssje" path="res://scripts/comis/comics_with_final_click.gd" id="1_7kmf6"]
 [ext_resource type="Texture2D" uid="uid://bwyhax5jtrmem" path="res://assets/comics/frame1.png" id="2_iktpb"]
 [ext_resource type="Texture2D" uid="uid://dw448l7skvwlq" path="res://assets/comics/frame2.png" id="3_4oeph"]
+[ext_resource type="Texture2D" uid="uid://bti6ilqle0one" path="res://assets/comics/bubble.png" id="3_lp8cy"]
 [ext_resource type="Texture2D" uid="uid://52pg764hjo1c" path="res://assets/comics/frame3.png" id="4_lp8cy"]
 [ext_resource type="Texture2D" uid="uid://bcshhy0evvcy4" path="res://assets/comics/frame4.png" id="5_glfpi"]
 [ext_resource type="Texture2D" uid="uid://carpmtlcexbn3" path="res://assets/comics/play.png" id="6_iktpb"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iktpb"]
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0, 0, 0, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7kmf6"]
 bg_color = Color(1, 1, 1, 1)
@@ -310,15 +303,19 @@ offset_bottom = 4019.0
 scale = Vector2(0.065, 0.065)
 texture = ExtResource("2_iktpb")
 
-[node name="Text" type="Panel" parent="Frame1" unique_id=245653442]
+[node name="Text" type="NinePatchRect" parent="Frame1" unique_id=941392276]
 modulate = Color(1, 1, 1, 0)
 z_index = 9
 layout_mode = 0
-offset_left = 94.0
-offset_top = 31.0
+offset_left = 84.0
+offset_top = 34.0
 offset_right = 204.0
-offset_bottom = 81.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_iktpb")
+offset_bottom = 109.0
+texture = ExtResource("3_lp8cy")
+patch_margin_left = 34
+patch_margin_top = 38
+patch_margin_right = 34
+patch_margin_bottom = 37
 
 [node name="Label" type="Label" parent="Frame1/Text" unique_id=645671295]
 layout_mode = 1
@@ -326,12 +323,12 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -11.5
-offset_bottom = 11.5
+offset_top = -22.5
+offset_bottom = 17.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 27
 text = "Finally!"
 horizontal_alignment = 1
 
@@ -355,15 +352,19 @@ scale = Vector2(0.065, 0.065)
 texture = ExtResource("3_4oeph")
 stretch_mode = 5
 
-[node name="Text" type="Panel" parent="Frame2" unique_id=740925436]
+[node name="Text" type="NinePatchRect" parent="Frame2" unique_id=1779907892]
 modulate = Color(1, 1, 1, 0)
 z_index = 2
 layout_mode = 0
 offset_left = 873.0
-offset_top = 218.0
-offset_right = 1128.0
-offset_bottom = 268.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_iktpb")
+offset_top = 199.0
+offset_right = 1143.0
+offset_bottom = 274.0
+texture = ExtResource("3_lp8cy")
+patch_margin_left = 34
+patch_margin_top = 38
+patch_margin_right = 34
+patch_margin_bottom = 37
 
 [node name="Label" type="Label" parent="Frame2/Text" unique_id=2041270948]
 layout_mode = 1
@@ -371,8 +372,10 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -11.5
-offset_bottom = 11.5
+offset_left = 2.0
+offset_top = -20.5
+offset_right = 2.0
+offset_bottom = 9.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -402,15 +405,19 @@ scale = Vector2(0.065, 0.065)
 texture = ExtResource("4_lp8cy")
 stretch_mode = 5
 
-[node name="Text" type="Panel" parent="Frame3" unique_id=1917836580]
+[node name="Text" type="NinePatchRect" parent="Frame3" unique_id=1220857046]
 modulate = Color(1, 1, 1, 0)
 z_index = 8
 layout_mode = 0
-offset_left = 24.0
+offset_left = 35.0
 offset_top = 555.0
-offset_right = 389.0
-offset_bottom = 605.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_iktpb")
+offset_right = 415.0
+offset_bottom = 630.0
+texture = ExtResource("3_lp8cy")
+patch_margin_left = 34
+patch_margin_top = 38
+patch_margin_right = 34
+patch_margin_bottom = 37
 
 [node name="Label" type="Label" parent="Frame3/Text" unique_id=1811964121]
 layout_mode = 1
@@ -418,8 +425,10 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -11.5
-offset_bottom = 11.5
+offset_left = -1.0
+offset_top = -19.5
+offset_right = -1.0
+offset_bottom = 10.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
@@ -448,15 +457,19 @@ scale = Vector2(0.065, 0.065)
 texture = ExtResource("5_glfpi")
 stretch_mode = 5
 
-[node name="Text" type="Panel" parent="Frame4" unique_id=913772355]
+[node name="Text" type="NinePatchRect" parent="Frame4" unique_id=1504091778]
 modulate = Color(1, 1, 1, 0)
 z_index = 1
 layout_mode = 0
-offset_left = 596.0
-offset_top = 575.0
-offset_right = 1146.0
-offset_bottom = 625.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_iktpb")
+offset_left = 575.0
+offset_top = 566.0
+offset_right = 1145.0
+offset_bottom = 641.0
+texture = ExtResource("3_lp8cy")
+patch_margin_left = 34
+patch_margin_top = 38
+patch_margin_right = 34
+patch_margin_bottom = 37
 
 [node name="Label" type="Label" parent="Frame4/Text" unique_id=845832553]
 layout_mode = 1
@@ -464,8 +477,8 @@ anchors_preset = 14
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -11.5
-offset_bottom = 11.5
+offset_top = -20.0
+offset_bottom = 10.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
