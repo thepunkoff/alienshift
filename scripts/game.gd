@@ -139,33 +139,32 @@ func _activate(button: EntityButton) -> void:
 			b.disabled = b.get_meta("used", false)
 
 	var presses: int = _current_button_order - 1
-	if presses == 9 and _is_order_correct_so_far():
+	if presses == correct_order.size() - 1 and _is_order_correct_so_far():
 		print("Планета становится пригодной к жизни.")
+		await _make_sky_blue()
 
-		var sky_mat := _env.environment.sky.sky_material.duplicate() as ShaderMaterial
-		_env.environment.sky.sky_material = sky_mat
-		var light: Color = sky_mat.get_shader_parameter("nebula_light")
-		var mid: Color = sky_mat.get_shader_parameter("nebula_mid")
-		var dark: Color = sky_mat.get_shader_parameter("nebula_dark")
-		var star_ting_a: Color = sky_mat.get_shader_parameter("star_tint_a")
-
-		var set_hue := func(h: float) -> void:
-			var l: Color = light
-			var m: Color = mid
-			var d: Color = dark
-			var t: Color = star_ting_a
-			l.h = fposmod(h, 1.0)
-			m.h = fposmod(h, 1.0)
-			d.h = fposmod(h, 1.0)
-			t.h = fposmod(h, 1.0)
-			sky_mat.set_shader_parameter("nebula_light", l)
-			sky_mat.set_shader_parameter("nebula_mid", m)
-			sky_mat.set_shader_parameter("nebula_dark", d)
-			sky_mat.set_shader_parameter("star_tint_a", t)
-
-		var t: Tween = create_tween()
-		t.tween_method(set_hue, light.h, 220 / 360., 2)
-		await t.finished
+		# var light: Color = sky_mat.get_shader_parameter("nebula_light")
+		# var mid: Color = sky_mat.get_shader_parameter("nebula_mid")
+		# var dark: Color = sky_mat.get_shader_parameter("nebula_dark")
+		# var star_ting_a: Color = sky_mat.get_shader_parameter("star_tint_a")
+		#
+		# var set_hue := func(h: float) -> void:
+		# 	var l: Color = light
+		# 	var m: Color = mid
+		# 	var d: Color = dark
+		# 	var t: Color = star_ting_a
+		# 	l.h = fposmod(h, 1.0)
+		# 	m.h = fposmod(h, 1.0)
+		# 	d.h = fposmod(h, 1.0)
+		# 	t.h = fposmod(h, 1.0)
+		# 	sky_mat.set_shader_parameter("nebula_light", l)
+		# 	sky_mat.set_shader_parameter("nebula_mid", m)
+		# 	sky_mat.set_shader_parameter("nebula_dark", d)
+		# 	sky_mat.set_shader_parameter("star_tint_a", t)
+		#
+		# t = create_tween()
+		# t.tween_method(set_hue, light.h, 220 / 360., 2)
+		# await t.finished
 
 
 func _evolve(except: Entity) -> void:
@@ -274,3 +273,16 @@ func _is_order_correct() -> bool:
 		if correct_order[press].get_meta("order", -1) != press + 1:
 			return false
 	return true
+
+
+func _make_sky_blue():
+	var sky_mat := _env.environment.sky.sky_material.duplicate() as ShaderMaterial
+	_env.environment.sky.sky_material = sky_mat
+
+	var t: Tween = create_tween().set_parallel()
+	t.tween_property(sky_mat, "shader_parameter/nebula_light", Color.html("#1b395b"), 2)
+	t.tween_property(sky_mat, "shader_parameter/nebula_mid", Color.html("#39706f"), 2)
+	t.tween_property(sky_mat, "shader_parameter/nebula_dark", Color.html("#70afa1"), 2)
+	t.tween_property(sky_mat, "shader_parameter/space_top", Color.html("#2e566f"), 2)
+	t.tween_property(sky_mat, "shader_parameter/space_bottom", Color.html("#4892a9"), 2)
+	await t.finished
