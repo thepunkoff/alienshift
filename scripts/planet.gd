@@ -97,6 +97,9 @@ func _ready() -> void:
 	_tree_parent.scale = Vector3.ONE * 0.6
 	_water.scale = Vector3.ONE * 0.9
 
+	_fish_particles_1.emitting = false
+	_fish_particles_2.emitting = false
+
 	if Engine.is_editor_hint():
 		return
 

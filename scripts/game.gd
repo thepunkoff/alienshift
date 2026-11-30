@@ -276,8 +276,11 @@ func _is_order_correct() -> bool:
 
 
 func _make_sky_blue():
-	var sky_mat := _env.environment.sky.sky_material.duplicate() as ShaderMaterial
-	_env.environment.sky.sky_material = sky_mat
+	var env := _env.environment.duplicate() as Environment
+	env.sky = env.sky.duplicate() as Sky
+	var sky_mat := env.sky.sky_material.duplicate() as ShaderMaterial
+	env.sky.sky_material = sky_mat
+	_env.environment = env
 
 	var t: Tween = create_tween().set_parallel()
 	t.tween_property(sky_mat, "shader_parameter/nebula_light", Color.html("#1b395b"), 2)

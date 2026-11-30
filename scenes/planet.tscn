@@ -348,6 +348,7 @@ _planet_radius = 2.1
 [node name="planet" parent="." unique_id=2011569318 instance=ExtResource("5_xa7tn")]
 
 [node name="planet" parent="planet" index="0" unique_id=1568689477]
+blend_shapes/relief = 1.0
 surface_material_override/0 = SubResource("ShaderMaterial_2bpk3")
 
 [node name="water" parent="." unique_id=648124364 instance=ExtResource("3_ggt7d")]
@@ -495,12 +496,14 @@ radius = 2.0
 
 [node name="Fish1" type="GPUParticles3D" parent="." unique_id=303375362]
 transform = Transform3D(0.6866376, 0.6405748, -0.3437916, -0.65583086, 0.74984336, 0.08729826, 0.3137108, 0.16552688, 0.9349794, -0.85579604, 0.17521556, 1.6834683)
+emitting = false
 visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
 process_material = SubResource("ParticleProcessMaterial_11eka")
 draw_pass_1 = SubResource("QuadMesh_kp5tw")
 
 [node name="Fish2" type="GPUParticles3D" parent="." unique_id=289760716]
 transform = Transform3D(0.7311651, -0.24165936, 0.6379642, 0.040919457, 0.94900835, 0.31258464, -0.68097204, -0.20244586, 0.7037703, 1.1516275, 0.72418797, 1.398159)
+emitting = false
 visibility_aabb = AABB(-1, -1, -1, 2, 2, 2)
 process_material = SubResource("ParticleProcessMaterial_n1t4m")
 draw_pass_1 = SubResource("QuadMesh_kp5tw")
