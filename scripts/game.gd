@@ -70,6 +70,7 @@ var _current_button_order: int = 1
 var _meteorites_shot := false
 
 func _ready() -> void:
+	game_over_pictures.hide_all()
 	_restart_button.show()
 	_entities_sorted_by_synergy_priority = _entities.duplicate()
 	_entities_sorted_by_synergy_priority.sort_custom(func(a: Entity, b: Entity): return a.synergy_priority > b.synergy_priority)
