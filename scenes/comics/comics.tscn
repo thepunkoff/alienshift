@@ -533,7 +533,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.10281824, 0.10352673, 0.18009949, 1)
+color = Color(0.1254902, 0.1254902, 0.19607843, 1)
 
 [node name="Frame1" type="Control" parent="." unique_id=733355038]
 anchors_preset = 0
