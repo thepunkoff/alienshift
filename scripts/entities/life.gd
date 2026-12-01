@@ -33,8 +33,9 @@ func run_level_up(new_lvl: int, new_state: State):
 				if crystal.state.name != Crystal.STATE_MINERALIZATION_OCCURRED:
 					await die_trees()
 					_trees_died = true
-
 				added_water_life = true
+
+			good_checked = true
 
 
 func run_after_evolve() -> void:

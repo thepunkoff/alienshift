@@ -3,18 +3,238 @@
 [ext_resource type="Script" uid="uid://cf7so2pefssje" path="res://scripts/comis/comics_with_final_click.gd" id="1_7kmf6"]
 [ext_resource type="Texture2D" uid="uid://bwyhax5jtrmem" path="res://assets/comics/frame1.png" id="2_iktpb"]
 [ext_resource type="Texture2D" uid="uid://dw448l7skvwlq" path="res://assets/comics/frame2.png" id="3_4oeph"]
-[ext_resource type="Texture2D" uid="uid://bti6ilqle0one" path="res://assets/comics/bubble.png" id="3_lp8cy"]
+[ext_resource type="FontFile" uid="uid://dq288d28uob26" path="res://fonts/ComicRelief-Regular.ttf" id="4_glfpi"]
+[ext_resource type="Material" uid="uid://b7gm5itd7qeja" path="res://materials/outline_2d.tres" id="4_idd7m"]
 [ext_resource type="Texture2D" uid="uid://52pg764hjo1c" path="res://assets/comics/frame3.png" id="4_lp8cy"]
 [ext_resource type="Texture2D" uid="uid://bcshhy0evvcy4" path="res://assets/comics/frame4.png" id="5_glfpi"]
+[ext_resource type="Texture2D" uid="uid://b4xmotjx36j26" path="res://graphics/bubble_old.png" id="5_lp8cy"]
 [ext_resource type="Texture2D" uid="uid://carpmtlcexbn3" path="res://assets/comics/play.png" id="6_iktpb"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7kmf6"]
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0, 0, 0, 1)
+[sub_resource type="Theme" id="Theme_4oeph"]
+default_font = ExtResource("4_glfpi")
+default_font_size = 58
+
+[sub_resource type="Shader" id="Shader_glfpi"]
+code = "shader_type canvas_item;
+
+uniform vec4 outline_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// Thickness in the node's local pixels. Cost grows with the square of this value.
+uniform int width : hint_range(0, 10) = 1;
+// 0 = round, 1 = square, 2 = diamond
+uniform int shape : hint_range(0, 2) = 0;
+
+group_uniforms nine_patch;
+// These must match the NinePatchRect's Patch Margin and Axis Stretch settings.
+uniform int margin_left = 0;
+uniform int margin_top = 0;
+uniform int margin_right = 0;
+uniform int margin_bottom = 0;
+// 0 = stretch, 1 = tile, 2 = tile fit
+uniform int h_mode : hint_range(0, 2) = 0;
+uniform int v_mode : hint_range(0, 2) = 0;
+group_uniforms;
+
+varying vec4 modulate_color;
+varying vec2 local_pos;
+varying vec2 quad_uv;
+
+void vertex() {
+	modulate_color = COLOR;
+	local_pos = VERTEX;
+	quad_uv = UV;
+}
+
+// Same mapping Godot applies to nine-patches: node pixel -> texture pixel.
+float map_axis(float p, float size, float tex_size, float begin, float end, int mode) {
+	if (p < begin) {
+		return p;
+	}
+	if (p >= size - end) {
+		return tex_size - (size - p);
+	}
+	float dst_area = size - begin - end;
+	float src_area = tex_size - begin - end;
+	if (mode == 1) { // Tile
+		return begin + mod(p - begin, src_area);
+	}
+	float ratio = (p - begin) / dst_area;
+	if (mode == 2) { // Tile fit
+		float count = max(1.0, floor(dst_area / max(src_area, 0.0000001) + 0.5));
+		ratio = fract(ratio * count);
+	}
+	return begin + ratio * src_area;
+}
+
+// Alpha of the drawn nine-patch at a node position; transparent outside the node.
+float alpha_at(sampler2D tex, vec2 pos, vec2 size, vec2 pixel_size) {
+	if (any(lessThan(pos, vec2(0.0))) || any(greaterThanEqual(pos, size))) {
+		return 0.0;
+	}
+	vec2 tex_size = 1.0 / pixel_size;
+	vec2 texel = vec2(
+		map_axis(pos.x, size.x, tex_size.x, float(margin_left), float(margin_right), h_mode),
+		map_axis(pos.y, size.y, tex_size.y, float(margin_top), float(margin_bottom), v_mode)
+	);
+	return textureLod(tex, texel * pixel_size, 0.0).a;
+}
+
+bool in_kernel(ivec2 p, int radius, int kind) {
+	if (kind == 1) {
+		return true;
+	}
+	if (kind == 2) {
+		return abs(p.x) + abs(p.y) <= radius;
+	}
+	float r = float(radius) + 0.5;
+	return dot(vec2(p), vec2(p)) <= r * r;
+}
+
+void fragment() {
+	// UV is already nine-patch mapped by Godot here.
+	vec4 tex = texture(TEXTURE, UV);
+	vec2 size = local_pos / quad_uv;
+
+	float min_a = tex.a;
+
+	for (int y = -width; y <= width; y++) {
+		for (int x = -width; x <= width; x++) {
+			if (!in_kernel(ivec2(x, y), width, shape)) {
+				continue;
+			}
+			// Step across the node first, then map to the texture.
+			vec2 pos = local_pos + vec2(float(x), float(y));
+			min_a = min(min_a, alpha_at(TEXTURE, pos, size, TEXTURE_PIXEL_SIZE));
+		}
+	}
+
+	float edge = width > 0 ? (1.0 - min_a) * outline_color.a : 0.0;
+	vec3 rgb = mix(tex.rgb * modulate_color.rgb, outline_color.rgb, edge);
+
+	COLOR = vec4(rgb, tex.a * modulate_color.a);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_idd7m"]
+shader = SubResource("Shader_glfpi")
+shader_parameter/outline_color = Color(0, 0, 0, 1)
+shader_parameter/width = 4
+shader_parameter/shape = 1
+shader_parameter/margin_left = 35
+shader_parameter/margin_top = 39
+shader_parameter/margin_right = 37
+shader_parameter/margin_bottom = 48
+shader_parameter/h_mode = 0
+shader_parameter/v_mode = 0
+
+[sub_resource type="Shader" id="Shader_idd7m"]
+code = "shader_type canvas_item;
+
+uniform vec4 outline_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// Thickness in the node's local pixels. Cost grows with the square of this value.
+uniform int width : hint_range(0, 10) = 1;
+// 0 = round, 1 = square, 2 = diamond
+uniform int shape : hint_range(0, 2) = 0;
+
+group_uniforms nine_patch;
+// These must match the NinePatchRect's Patch Margin and Axis Stretch settings.
+uniform int margin_left = 0;
+uniform int margin_top = 0;
+uniform int margin_right = 0;
+uniform int margin_bottom = 0;
+// 0 = stretch, 1 = tile, 2 = tile fit
+uniform int h_mode : hint_range(0, 2) = 0;
+uniform int v_mode : hint_range(0, 2) = 0;
+group_uniforms;
+
+varying vec4 modulate_color;
+varying vec2 local_pos;
+varying vec2 quad_uv;
+
+void vertex() {
+	modulate_color = COLOR;
+	local_pos = VERTEX;
+	quad_uv = UV;
+}
+
+// Same mapping Godot applies to nine-patches: node pixel -> texture pixel.
+float map_axis(float p, float size, float tex_size, float begin, float end, int mode) {
+	if (p < begin) {
+		return p;
+	}
+	if (p >= size - end) {
+		return tex_size - (size - p);
+	}
+	float dst_area = size - begin - end;
+	float src_area = tex_size - begin - end;
+	if (mode == 1) { // Tile
+		return begin + mod(p - begin, src_area);
+	}
+	float ratio = (p - begin) / dst_area;
+	if (mode == 2) { // Tile fit
+		float count = max(1.0, floor(dst_area / max(src_area, 0.0000001) + 0.5));
+		ratio = fract(ratio * count);
+	}
+	return begin + ratio * src_area;
+}
+
+// Alpha of the drawn nine-patch at a node position; transparent outside the node.
+float alpha_at(sampler2D tex, vec2 pos, vec2 size, vec2 pixel_size) {
+	if (any(lessThan(pos, vec2(0.0))) || any(greaterThanEqual(pos, size))) {
+		return 0.0;
+	}
+	vec2 tex_size = 1.0 / pixel_size;
+	vec2 texel = vec2(
+		map_axis(pos.x, size.x, tex_size.x, float(margin_left), float(margin_right), h_mode),
+		map_axis(pos.y, size.y, tex_size.y, float(margin_top), float(margin_bottom), v_mode)
+	);
+	return textureLod(tex, texel * pixel_size, 0.0).a;
+}
+
+bool in_kernel(ivec2 p, int radius, int kind) {
+	if (kind == 1) {
+		return true;
+	}
+	if (kind == 2) {
+		return abs(p.x) + abs(p.y) <= radius;
+	}
+	float r = float(radius) + 0.5;
+	return dot(vec2(p), vec2(p)) <= r * r;
+}
+
+void fragment() {
+	// UV is already nine-patch mapped by Godot here.
+	vec4 tex = texture(TEXTURE, UV);
+	vec2 size = local_pos / quad_uv;
+
+	float min_a = tex.a;
+
+	for (int y = -width; y <= width; y++) {
+		for (int x = -width; x <= width; x++) {
+			if (!in_kernel(ivec2(x, y), width, shape)) {
+				continue;
+			}
+			// Step across the node first, then map to the texture.
+			vec2 pos = local_pos + vec2(float(x), float(y));
+			min_a = min(min_a, alpha_at(TEXTURE, pos, size, TEXTURE_PIXEL_SIZE));
+		}
+	}
+
+	float edge = width > 0 ? (1.0 - min_a) * outline_color.a : 0.0;
+	vec3 rgb = mix(tex.rgb * modulate_color.rgb, outline_color.rgb, edge);
+
+	COLOR = vec4(rgb, tex.a * modulate_color.a);
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nwnbf"]
+shader = SubResource("Shader_idd7m")
+shader_parameter/outline_color = Color(0, 0, 0, 1)
+shader_parameter/width = 6
+shader_parameter/shape = 1
+shader_parameter/margin_left = 35
+shader_parameter/margin_top = 39
+shader_parameter/margin_right = 37
+shader_parameter/margin_bottom = 48
+shader_parameter/h_mode = 0
+shader_parameter/v_mode = 0
 
 [sub_resource type="Animation" id="Animation_idd7m"]
 length = 0.001
@@ -28,7 +248,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -40,7 +260,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -52,7 +272,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -64,7 +284,7 @@ tracks/3/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
@@ -76,7 +296,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -88,7 +308,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -100,7 +320,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -109,10 +329,10 @@ tracks/7/path = NodePath("../Frame4/Text:modulate")
 tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
-"times": PackedFloat32Array(0),
+"times": PackedFloat32Array(0.008437501),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -124,7 +344,19 @@ tracks/8/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Color(1, 1, 1, 0)]
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("../FinalText/Play:modulate")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0.0009999999),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
 }
 
 [sub_resource type="Animation" id="Animation_nwnbf"]
@@ -138,6 +370,18 @@ tracks/0/path = NodePath("../FinalText:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../FinalText/Play:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
 "times": PackedFloat32Array(0, 1.5),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
@@ -279,6 +523,7 @@ offset_top = -2.0
 offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_4oeph")
 script = ExtResource("1_7kmf6")
 
 [node name="Background" type="ColorRect" parent="." unique_id=363790447]
@@ -288,227 +533,246 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.10281824, 0.10352673, 0.18009949, 1)
 
 [node name="Frame1" type="Control" parent="." unique_id=733355038]
 anchors_preset = 0
+offset_left = 22.0
+offset_top = 4.0
+offset_right = 22.0
+offset_bottom = 4.0
 
 [node name="Image" type="TextureRect" parent="Frame1" unique_id=1767900963]
-modulate = Color(1, 1, 1, 0)
 layout_mode = 0
-offset_left = 129.0
-offset_top = 19.0
-offset_right = 6829.0
-offset_bottom = 4019.0
+offset_left = 139.0
+offset_top = 25.0
+offset_right = 6385.1533
+offset_bottom = 3748.077
 scale = Vector2(0.065, 0.065)
 texture = ExtResource("2_iktpb")
+expand_mode = 1
+stretch_mode = 4
 
 [node name="Text" type="NinePatchRect" parent="Frame1" unique_id=941392276]
-modulate = Color(1, 1, 1, 0)
 z_index = 9
+material = ExtResource("4_idd7m")
 layout_mode = 0
-offset_left = 84.0
-offset_top = 34.0
-offset_right = 204.0
-offset_bottom = 109.0
-texture = ExtResource("3_lp8cy")
-patch_margin_left = 34
-patch_margin_top = 38
-patch_margin_right = 34
-patch_margin_bottom = 37
+offset_left = 64.0
+offset_top = 33.999996
+offset_right = 501.14282
+offset_bottom = 168.2857
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("5_lp8cy")
+region_rect = Rect2(0, 0, 128, 128)
+patch_margin_left = 35
+patch_margin_top = 39
+patch_margin_right = 37
+patch_margin_bottom = 48
+axis_stretch_horizontal = 1
 
 [node name="Label" type="Label" parent="Frame1/Text" unique_id=645671295]
-layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -22.5
-offset_bottom = 17.5
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 27
-text = "Finally!"
-horizontal_alignment = 1
-
-[node name="Frame2" type="Control" parent="." unique_id=1915460167]
-z_index = 1
-anchors_preset = 0
-
-[node name="Image" type="TextureRect" parent="Frame2" unique_id=1897627469]
-modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 622.0
-offset_top = 21.0
-offset_right = 7322.0
-offset_bottom = 4021.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "Finally!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Frame2" type="Control" parent="." unique_id=1915460167]
+z_index = 1
+anchors_preset = 0
+offset_left = 44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 4.0
+
+[node name="Image" type="TextureRect" parent="Frame2" unique_id=1897627469]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 553.0
+offset_top = 25.0
+offset_right = 6814.539
+offset_bottom = 3763.4617
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.065, 0.065)
 texture = ExtResource("3_4oeph")
+expand_mode = 1
 stretch_mode = 5
 
 [node name="Text" type="NinePatchRect" parent="Frame2" unique_id=1779907892]
-modulate = Color(1, 1, 1, 0)
 z_index = 2
+material = ExtResource("4_idd7m")
 layout_mode = 0
-offset_left = 873.0
-offset_top = 199.0
-offset_right = 1143.0
-offset_bottom = 274.0
-texture = ExtResource("3_lp8cy")
-patch_margin_left = 34
-patch_margin_top = 38
-patch_margin_right = 34
-patch_margin_bottom = 37
+offset_left = 455.99997
+offset_top = 33.999996
+offset_right = 970.28564
+offset_bottom = 253.42859
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("5_lp8cy")
+patch_margin_left = 36
+patch_margin_top = 40
+patch_margin_right = 37
+patch_margin_bottom = 48
+axis_stretch_horizontal = 1
 
 [node name="Label" type="Label" parent="Frame2/Text" unique_id=2041270948]
 layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 2.0
-offset_top = -20.5
-offset_right = 2.0
-offset_bottom = 9.5
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 21
 text = "My first day on the job!"
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Frame3" type="Control" parent="." unique_id=567288035]
 anchors_preset = 0
+offset_left = 21.0
+offset_top = 17.0
+offset_right = 21.0
+offset_bottom = 17.0
 
 [node name="Image" type="TextureRect" parent="Frame3" unique_id=1328391434]
-modulate = Color(1, 1, 1, 0)
-z_index = 8
 z_as_relative = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 132.0
-offset_top = 297.0
-offset_right = 6832.0
-offset_bottom = 5258.0
+offset_left = 137.99998
+offset_top = 279.0
+offset_right = 6414.9233
+offset_bottom = 4909.769
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.065, 0.065)
 texture = ExtResource("4_lp8cy")
+expand_mode = 1
 stretch_mode = 5
 
 [node name="Text" type="NinePatchRect" parent="Frame3" unique_id=1220857046]
-modulate = Color(1, 1, 1, 0)
 z_index = 8
+material = ExtResource("4_idd7m")
 layout_mode = 0
-offset_left = 35.0
-offset_top = 555.0
-offset_right = 415.0
-offset_bottom = 630.0
-texture = ExtResource("3_lp8cy")
-patch_margin_left = 34
-patch_margin_top = 38
-patch_margin_right = 34
-patch_margin_bottom = 37
+offset_left = 65.00003
+offset_top = 289.99997
+offset_right = 642.1428
+offset_bottom = 518.5714
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("5_lp8cy")
+patch_margin_left = 35
+patch_margin_top = 39
+patch_margin_right = 37
+patch_margin_bottom = 48
+axis_stretch_horizontal = 1
 
 [node name="Label" type="Label" parent="Frame3/Text" unique_id=1811964121]
 layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -1.0
-offset_top = -19.5
-offset_right = -1.0
-offset_bottom = 10.5
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 21
 text = "Time to terraform my first planet!"
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Frame4" type="Control" parent="." unique_id=272834891]
 anchors_preset = 0
+offset_left = 45.0
+offset_top = 17.0
+offset_right = 45.0
+offset_bottom = 17.0
 
 [node name="Image" type="TextureRect" parent="Frame4" unique_id=1715845214]
-modulate = Color(1, 1, 1, 0)
 z_index = 1
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 627.0
-offset_top = 300.0
-offset_right = 7327.0
-offset_bottom = 5261.0
+offset_left = 552.0
+offset_top = 278.99997
+offset_right = 6813.539
+offset_bottom = 4909.7695
 grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.065, 0.065)
 texture = ExtResource("5_glfpi")
+expand_mode = 1
 stretch_mode = 5
 
 [node name="Text" type="NinePatchRect" parent="Frame4" unique_id=1504091778]
-modulate = Color(1, 1, 1, 0)
 z_index = 1
+material = ExtResource("4_idd7m")
 layout_mode = 0
-offset_left = 575.0
-offset_top = 566.0
-offset_right = 1145.0
-offset_bottom = 641.0
-texture = ExtResource("3_lp8cy")
-patch_margin_left = 34
-patch_margin_top = 38
-patch_margin_right = 34
-patch_margin_bottom = 37
+offset_left = 452.00003
+offset_top = 290.00003
+offset_right = 1180.5715
+offset_bottom = 597.0
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("5_lp8cy")
+region_rect = Rect2(0, 0, 128, 128)
+patch_margin_left = 35
+patch_margin_top = 39
+patch_margin_right = 37
+patch_margin_bottom = 48
+axis_stretch_horizontal = 1
 
 [node name="Label" type="Label" parent="Frame4/Text" unique_id=845832553]
 layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -20.0
-offset_bottom = 10.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 21
 text = "Just need to deploy the work shifts in the right order."
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="FinalText" type="Panel" parent="." unique_id=892094727]
-modulate = Color(1, 1, 1, 0)
+[node name="FinalText" type="NinePatchRect" parent="." unique_id=369366]
 z_index = 13
+material = SubResource("ShaderMaterial_idd7m")
 layout_mode = 0
-offset_left = 464.0
-offset_top = 246.0
-offset_right = 729.0
-offset_bottom = 346.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_7kmf6")
+offset_left = 489.0
+offset_top = 514.0
+offset_right = 684.0
+offset_bottom = 614.0
+texture = ExtResource("5_lp8cy")
+patch_margin_left = 35
+patch_margin_top = 39
+patch_margin_right = 37
+patch_margin_bottom = 48
+axis_stretch_horizontal = 1
 
 [node name="Label" type="Label" parent="FinalText" unique_id=966710638]
-layout_mode = 0
-offset_left = 20.0
-offset_top = 2.0
-offset_right = 258.0
-offset_bottom = 95.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 67
-text = "Easy!    "
+theme_override_font_sizes/font_size = 56
+text = "Easy!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Play" type="TextureRect" parent="FinalText/Label" unique_id=1366390286]
+visible = false
 layout_mode = 0
 offset_left = 174.0
 offset_top = 20.0
@@ -517,6 +781,40 @@ offset_bottom = 532.0
 scale = Vector2(0.11997369, 0.11997369)
 mouse_filter = 2
 texture = ExtResource("6_iktpb")
+
+[node name="Play" type="NinePatchRect" parent="FinalText" unique_id=2079068909]
+z_index = 13
+material = SubResource("ShaderMaterial_nwnbf")
+layout_mode = 1
+offset_left = 73.00006
+offset_top = 77.00006
+offset_right = 178.00006
+offset_bottom = 177.00006
+scale = Vector2(0.498, 0.498)
+texture = ExtResource("5_lp8cy")
+patch_margin_left = 35
+patch_margin_top = 39
+patch_margin_right = 37
+patch_margin_bottom = 48
+axis_stretch_horizontal = 1
+
+[node name="Play" type="TextureRect" parent="FinalText/Play" unique_id=1909574280]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -19.5
+offset_top = -23.0
+offset_right = 372.25195
+offset_bottom = 368.75195
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.11997369, 0.11997369)
+mouse_filter = 2
+texture = ExtResource("6_iktpb")
+expand_mode = 1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=524447122]
 root_node = NodePath("../Frame1")

@@ -1,12 +1,11 @@
 extends Control
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
-@onready var final_text: Control = $FinalText
+@onready var easy: Control = $FinalText
 
 const GAME_SCENE = "res://scenes/game.tscn"
 
 var _animations_end := false
-var _hover_tween: Tween
 
 var _animations := [
 	"frame1_show",
@@ -18,30 +17,34 @@ var _animations := [
 
 
 func _ready() -> void:
-	final_text.pivot_offset = final_text.size / 2.0
-	final_text.mouse_entered.connect(_on_final_text_mouse_entered)
-	final_text.mouse_exited.connect(_on_final_text_mouse_exited)
+	easy.pivot_offset = easy.size / 2.0
+	easy.mouse_entered.connect(_on_final_text_mouse_entered)
+	easy.mouse_exited.connect(_on_final_text_mouse_exited)
+
+	for animation in _animations:
+		animation_player.play(animation)
+		animation_player.seek(0, true)
+	animation_player.stop(true) # keep_state: don't rewind
 
 	for animation in _animations:
 		animation_player.play(animation)
 		await animation_player.animation_finished
 
-	final_text.mouse_filter = Control.MOUSE_FILTER_STOP
-	final_text.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	easy.mouse_filter = Control.MOUSE_FILTER_STOP
+	easy.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_animations_end = true
 
 func _on_final_text_mouse_entered() -> void:
-	_animate_final_text(Vector2(1.05, 1.05))
+	var tween: Tween = create_tween()
+	tween.tween_property(easy, "scale", easy.scale * 1.1, 0.1)
+	tween.tween_property(easy, "scale", easy.scale * 1.1, 0.1)
+	await tween.finished
 
 func _on_final_text_mouse_exited() -> void:
-	_animate_final_text(Vector2.ONE)
-
-func _animate_final_text(target_scale: Vector2) -> void:
-	if _hover_tween and _hover_tween.is_running():
-		_hover_tween.kill()
-
-	_hover_tween = create_tween()
-	_hover_tween.tween_property(final_text, "scale", target_scale, 0.15)
+	var tween: Tween = create_tween()
+	tween.tween_property(easy, "scale", easy.scale / 1.1, 0.1)
+	tween.tween_property(easy, "scale", easy.scale / 1.1, 0.1)
+	await tween.finished
 
 func _input(event: InputEvent) -> void:
 	if not _animations_end:

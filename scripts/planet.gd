@@ -125,6 +125,8 @@ func grow_grass_small():
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(_grass, "blend_shapes/growing", 0.3, Helpers.duration(1.5))
 	tween.tween_property(_grass, "scale", Vector3.ONE, Helpers.duration(1.5))
+	tween.tween_property(_house_parent, "scale", _house_parent.scale + Vector3.ONE * 0.021, Helpers.duration(1.5))
+	tween.tween_property(_tree_parent, "scale", _tree_parent.scale + Vector3.ONE * 0.021, Helpers.duration(1.5))
 	await tween.finished
 
 
